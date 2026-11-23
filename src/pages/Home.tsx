@@ -59,12 +59,19 @@ const Home: React.FC = () => {
       <section className="wrap">
         <div className="intro">
           <picture>
+            <source
+              type="image/webp"
+              srcSet="/assets/images/sagnik-260.webp 260w, /assets/images/sagnik-380.webp 380w"
+              sizes="130px"
+            />
             <img
               className="intro-photo"
               alt="Sagnik Chatterjee"
-              src="/assets/images/sagnik2.jpeg"
+              src="/assets/images/sagnik-260.jpg"
+              srcSet="/assets/images/sagnik-260.jpg 260w, /assets/images/sagnik-380.jpg 380w"
+              sizes="130px"
               width="130"
-              height="173"
+              height="163"
               loading="eager"
               decoding="async"
               fetchPriority="high"
