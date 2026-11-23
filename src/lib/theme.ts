@@ -11,7 +11,7 @@ const KEY = "theme";
 const EVENT = "themechange";
 
 /** Matches --bg in each mode, for the mobile browser chrome. */
-const PAGE_COLOR = { light: "#fffcf0", dark: "#100f0f" } as const;
+const PAGE_COLOR = { light: "#fffcf0", dark: "#1c1b1a" } as const;
 
 const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)");
 

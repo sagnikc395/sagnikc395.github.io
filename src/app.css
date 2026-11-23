@@ -67,28 +67,28 @@ svg {
    from the header toggle, which has to win in both directions. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #100f0f; /* black */
+    --bg: #1c1b1a; /* base-950 */
     --fg: #cecdc3; /* base-200 */
     --muted: #878580; /* base-500 */
     --faint: #6f6e69; /* base-600 */
-    --rule: #343331; /* base-850 */
+    --rule: #403e3c; /* base-800 */
     --link: #8b7ec8; /* purple-400 */
     --mark: #3a2d04; /* yellow-900 */
-    --code-bg: #1c1b1a; /* base-950 */
+    --code-bg: #282726; /* base-900 */
 
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #100f0f; /* black */
+  --bg: #1c1b1a; /* base-950 */
   --fg: #cecdc3; /* base-200 */
   --muted: #878580; /* base-500 */
   --faint: #6f6e69; /* base-600 */
-  --rule: #343331; /* base-850 */
+  --rule: #403e3c; /* base-800 */
   --link: #8b7ec8; /* purple-400 */
   --mark: #3a2d04; /* yellow-900 */
-  --code-bg: #1c1b1a; /* base-950 */
+  --code-bg: #282726; /* base-900 */
 
   color-scheme: dark;
 }
@@ -98,7 +98,9 @@ svg {
    --------------------------------------------------------------- */
 html {
   font-family:
-    -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica, sans-serif;
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, Helvetica,
+    sans-serif;
+  font-optical-sizing: auto;
   font-size: 16px;
   background: var(--bg);
   color: var(--fg);
@@ -240,13 +242,8 @@ hr {
   user-select: none;
 }
 
-/* Sits as one more item in the nav row: the face of the current mode,
-   with the three choices hanging under it. */
-.theme-picker {
-  position: relative;
-  display: inline-block;
-}
-
+/* One more item in the nav row: the face of the current mode, clicked to
+   flip to the other one. */
 .theme-toggle {
   background: none;
   border: 0;
@@ -254,36 +251,6 @@ hr {
   font: inherit;
   line-height: 1;
   cursor: pointer;
-}
-
-.theme-menu {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg);
-  border: 1px solid var(--rule);
-}
-
-.theme-menu button {
-  background: none;
-  border: 0;
-  padding: 0.3rem 0.7rem;
-  font: inherit;
-  color: var(--fg);
-  text-align: left;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.theme-menu button:hover {
-  background: var(--code-bg);
-}
-
-.theme-menu button[aria-checked="true"] {
-  font-weight: 700;
 }
 
 /* ---------------------------------------------------------------
