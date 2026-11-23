@@ -2,7 +2,7 @@
 kind: engineering
 title: "miniserve — a small vLLM, written to understand the big one"
 date: 2026-10-25
-lead: An LLM inference server built from scratch in Python: paged KV cache with prefix caching, continuous batching with chunked prefill, and an SDPA attention backend that runs on Apple Metal. It benchmarks itself against static batching so the scheduler's wins are measured rather than assumed.
+lead: "An LLM inference server built from scratch in Python, with a paged KV cache and prefix caching, continuous batching with chunked prefill, and an SDPA attention backend that runs on Apple Metal. It benchmarks itself against static batching, so the scheduler's wins are measured rather than assumed."
 topics: [python, inference, paged-attention, kv-cache, scheduling, metal, vllm]
 image:
 subimages:
