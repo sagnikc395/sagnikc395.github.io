@@ -1,4 +1,5 @@
 ---
+kind: research
 title: "Decodability is not localization — tracing math errors in Qwen2.5-Math"
 date: 2026-09-03
 lead: Probing Qwen2.5-Math-1.5B on ProcessBench shows a linear probe decodes "this trace has gone wrong" at AUROC 0.866, yet names the first wrong step in only 28.9% of cases and fires on 39% of fully correct solutions — a study of the gap between ranking and thresholded localization.

@@ -1,4 +1,5 @@
 ---
+kind: engineering
 title: "Anchora — a workflow engine for agents"
 date: 2026-05-20
 lead: a Go service that runs small DAGs of dependent agent calls, either inline in the request or as durable jobs backed by PostgreSQL and Redis, with leases, fenced writes, and resume-from-progress so a worker dying costs only the work actually lost.

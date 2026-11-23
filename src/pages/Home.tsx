@@ -2,7 +2,9 @@ import React, { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { cancelIdleRun, runWhenIdle } from "../lib/idle";
-import { AFFILIATION, RESEARCH_INTERESTS } from "../lib/site";
+import { news, NEWS_LIMIT } from "../lib/news";
+import { engineering, figureOf, linksOf, research } from "../lib/projects";
+import { AFFILIATION, EMAIL, RESEARCH_INTERESTS, SCHOLAR } from "../lib/site";
 import { formatTime } from "../lib/utils";
 
 const postModules = import.meta.glob("../posts/*.md", {
@@ -10,24 +12,16 @@ const postModules = import.meta.glob("../posts/*.md", {
   query: "?meta",
 }) as Record<string, any>;
 
-const projectModules = import.meta.glob("../projects/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, any>;
+const recentPosts = Object.entries(postModules)
+  .map(([path, mod]) => ({
+    slug: path.split("/").pop()?.replace(".md", ""),
+    ...(mod.default || mod),
+  }))
+  .filter((entry) => !entry.draft)
+  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  .slice(0, 5);
 
-function entriesFrom(modules: Record<string, any>, limit: number) {
-  return Object.entries(modules)
-    .map(([path, mod]) => ({
-      slug: path.split("/").pop()?.replace(".md", ""),
-      ...(mod.default || mod),
-    }))
-    .filter((entry) => !entry.draft)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, limit);
-}
-
-const recentPosts = entriesFrom(postModules, 5);
-const recentProjects = entriesFrom(projectModules, 4);
+const recentNews = news.slice(0, NEWS_LIMIT);
 
 const Home: React.FC = () => {
   // The script fills #umaring with innerHTML once it loads, so the div stays
@@ -88,14 +82,118 @@ const Home: React.FC = () => {
           </p>
 
           <p>
-            Email:{" "}
-            <a href="mailto:sagnikchatte@umass.edu">sagnikchatte@umass.edu</a>
+            Email: <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
           </p>
         </div>
 
         <h2>Research interests</h2>
 
         <p>{RESEARCH_INTERESTS}</p>
+
+        <h2>Research</h2>
+
+        <p className="section-note">
+          Code and figures for each are on its own page. Also on{" "}
+          <a rel="external" href={SCHOLAR}>
+            Google Scholar
+          </a>
+          .
+        </p>
+
+        <ol className="research">
+          {research.map((project) => {
+            const figure = figureOf(project);
+            const links = linksOf(project);
+
+            return (
+              <li key={project.slug}>
+                <h3>
+                  <Link to={`/project/${project.slug}`}>{project.title}</Link>
+                </h3>
+
+                <p className="entry-meta small">
+                  {project.venue && `${project.venue} · `}
+                  {project.date && formatTime("%Y", project.date)}
+                </p>
+
+                {figure && (
+                  <Link
+                    className="research-figure"
+                    to={`/project/${project.slug}`}
+                  >
+                    <img
+                      src={figure}
+                      alt={`${project.title} — headline figure`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </Link>
+                )}
+
+                {project.lead && <p>{project.lead}</p>}
+
+                {links.length > 0 && (
+                  <p className="entry-meta small research-links">
+                    {links.map((link, index) => (
+                      <React.Fragment key={link.url}>
+                        {index > 0 && " · "}
+                        <a rel="external" href={link.url}>
+                          {link.title}
+                        </a>
+                      </React.Fragment>
+                    ))}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+
+        {recentNews.length > 0 && (
+          <>
+            <h2>News</h2>
+
+            <ul className="entries news">
+              {recentNews.map((item) => (
+                <li key={item.date + item.text}>
+                  <span className="entry-meta small news-date">
+                    {formatTime("%B %Y", item.date)}
+                  </span>
+                  <span>
+                    {item.href ? (
+                      item.href.startsWith("/") ? (
+                        <Link to={item.href}>{item.text}</Link>
+                      ) : (
+                        <a rel="external" href={item.href}>
+                          {item.text}
+                        </a>
+                      )
+                    ) : (
+                      item.text
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <h2>Engineering</h2>
+
+        <ul className="entries">
+          {engineering.map((project) => (
+            <li key={project.slug}>
+              <Link to={`/project/${project.slug}`}>{project.title}</Link>
+              {project.date && (
+                <span className="entry-meta">
+                  {" "}
+                  · {formatTime("%Y", project.date)}
+                </span>
+              )}
+              {project.lead && <p className="entry-note">{project.lead}</p>}
+            </li>
+          ))}
+        </ul>
 
         <h2>Writing</h2>
 
@@ -113,27 +211,6 @@ const Home: React.FC = () => {
 
         <p>
           <Link to="/blog">All posts</Link>
-        </p>
-
-        <h2>Projects</h2>
-
-        <ul className="entries">
-          {recentProjects.map((project) => (
-            <li key={project.slug}>
-              <Link to={`/project/${project.slug}`}>{project.title}</Link>
-              {project.date && (
-                <span className="entry-meta">
-                  {" "}
-                  · {formatTime("%Y", project.date)}
-                </span>
-              )}
-              {project.lead && <p className="entry-note">{project.lead}</p>}
-            </li>
-          ))}
-        </ul>
-
-        <p>
-          <Link to="/projects">All projects</Link>
         </p>
 
         <h2>UMass Webring</h2>

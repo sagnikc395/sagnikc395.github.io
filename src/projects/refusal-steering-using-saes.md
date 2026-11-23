@@ -1,4 +1,5 @@
 ---
+kind: research
 title: Refusal Steering with Sparse Autoencoders
 date: 2026-08-11
 lead: testing when sparse-autoencoder features are worth their cost over simple linear directions for detecting and steering refusal in language models.

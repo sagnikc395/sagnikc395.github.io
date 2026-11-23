@@ -1,18 +1,17 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { CV } from "../site";
 import SearchPalette from "./SearchPalette";
 import ThemeToggle from "./ThemeToggle";
 
+// Reading and Notes are not in the nav on purpose: they sit at the foot of
+// the writing page, one click down, so the top row stays research-first.
 const links = [
-  { name: "Projects", href: "/projects" },
-  { name: "Blog", href: "/blog" },
-  { name: "Reading", href: "/reading-list" },
-  { name: "Notes", href: "/notes" },
+  { name: "Research", href: "/projects" },
+  { name: "Writing", href: "/blog" },
 ];
 
-const external = [
-  { name: "Resume", href: "/assets/pdf/SagnikChatterjee-Resume.pdf" },
-];
+const external = [{ name: "CV", href: CV }];
 
 const Header: React.FC = () => {
   const { pathname } = useLocation();

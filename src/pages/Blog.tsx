@@ -44,6 +44,12 @@ const Blog: React.FC = () => {
             );
           })}
         </ul>
+
+        <p className="section-note">
+          Also here: a <Link to="/reading-list">reading list</Link> of the
+          papers I am working through, and my{" "}
+          <Link to="/notes">notes</Link> on them.
+        </p>
       </section>
     </>
   );

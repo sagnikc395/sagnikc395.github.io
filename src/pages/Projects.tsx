@@ -1,60 +1,54 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
+import { engineering, research } from "../lib/projects";
+import type { ProjectEntry } from "../lib/projects";
+import { SCHOLAR } from "../lib/site";
 import { formatTime } from "../lib/utils";
 
-const projects = import.meta.glob("../projects/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, any>;
-
-function getSlug(id: string) {
-  return id.match(/\.\.\/projects\/(.*)\.md$/)?.[1];
-}
+const Entries: React.FC<{ items: ProjectEntry[] }> = ({ items }) => (
+  <ul className="entries">
+    {items.map((project) => (
+      <li key={project.slug}>
+        <Link to={`/project/${project.slug}`} className="entry-title">
+          {project.title}
+        </Link>
+        {project.date && (
+          <span className="entry-meta"> · {formatTime("%Y", project.date)}</span>
+        )}
+        {project.lead && <p className="entry-note">{project.lead}</p>}
+        {project.topics && project.topics.length > 0 && (
+          <p className="entry-meta small">{project.topics.join(", ")}</p>
+        )}
+      </li>
+    ))}
+  </ul>
+);
 
 const Projects: React.FC = () => {
-  const sortedProjectIds = Object.keys(projects).sort((a, b) => {
-    const projA = projects[a].default || projects[a];
-    const projB = projects[b].default || projects[b];
-    return new Date(projB.date).getTime() - new Date(projA.date).getTime();
-  });
-
   return (
     <>
       <Seo
-        title="Sagnik Chatterjee - Projects"
-        description="my side projects"
+        title="Sagnik Chatterjee - Research"
+        description="Interpretability work and the software I build around it."
       />
 
       <section className="wrap">
-        <h2>Projects</h2>
-        <p className="muted">An index of some of my open source work.</p>
+        <h2>Research</h2>
+        <p className="section-note">
+          Interpretability work, with code and figures on each page. Also on{" "}
+          <a rel="external" href={SCHOLAR}>
+            Google Scholar
+          </a>
+          .
+        </p>
+        <Entries items={research} />
 
-        <ul className="entries">
-          {sortedProjectIds.map((id) => {
-            const project = projects[id].default || projects[id];
-            const slug = getSlug(id);
-            return (
-              <li key={id}>
-                <Link to={`/project/${slug}`} className="entry-title">
-                  {project.title}
-                </Link>
-                {project.date && (
-                  <span className="entry-meta">
-                    {" "}
-                    · {formatTime("%Y", project.date)}
-                  </span>
-                )}
-                {project.lead && <p className="entry-note">{project.lead}</p>}
-                {project.topics?.length > 0 && (
-                  <p className="entry-meta small">
-                    {project.topics.join(", ")}
-                  </p>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+        <h2>Engineering</h2>
+        <p className="section-note">
+          Things I built because I needed them.
+        </p>
+        <Entries items={engineering} />
       </section>
     </>
   );

@@ -1,0 +1,75 @@
+/**
+ * Projects, split by what they are rather than by where they live.
+ *
+ * `kind: research` in the frontmatter marks the interpretability work, which
+ * the home page renders in paper form — title, venue and year, the lead as an
+ * abstract, a figure, then a row of links. Everything else is `engineering`
+ * and gets one line. Both come from the same src/projects/*.md files; only the
+ * presentation differs.
+ */
+
+import { isURL } from "./utils";
+import type { Project } from "./types";
+
+export type ProjectKind = "research" | "engineering";
+
+export interface ProjectEntry extends Partial<Project> {
+  slug: string;
+  title: string;
+  kind: ProjectKind;
+  /** Where the work appeared, when it appeared anywhere. */
+  venue?: string;
+}
+
+const meta = import.meta.glob("../projects/*.md", {
+  eager: true,
+  query: "?meta",
+}) as Record<string, { default?: ProjectEntry } & ProjectEntry>;
+
+const byDateDesc = (a: ProjectEntry, b: ProjectEntry) =>
+  new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime();
+
+export const projects: ProjectEntry[] = Object.entries(meta)
+  .map(([path, mod]) => {
+    const fields = mod.default ?? mod;
+    return {
+      ...fields,
+      // Anything written before the split predates `kind`, and is engineering.
+      kind: (fields.kind === "research"
+        ? "research"
+        : "engineering") as ProjectKind,
+      slug: path.split("/").pop()?.replace(/\.md$/, "") ?? path,
+    };
+  })
+  .sort(byDateDesc);
+
+export const research: ProjectEntry[] = projects.filter(
+  (project) => project.kind === "research",
+);
+
+export const engineering: ProjectEntry[] = projects.filter(
+  (project) => project.kind === "engineering",
+);
+
+/**
+ * The figure shown beside a research entry. Only absolute URLs are used here:
+ * a repo-relative path needs the image glob that the project page carries, and
+ * the home page should not pull that bundle in.
+ */
+export function figureOf(project: ProjectEntry): string | undefined {
+  return project.image && isURL(project.image) ? project.image : undefined;
+}
+
+/** The project's own links — repo, write-up, paper — for the link row. */
+export function linksOf(project: ProjectEntry) {
+  return (project.references ?? [])
+    .map((reference) =>
+      typeof reference === "string"
+        ? { title: reference, url: reference }
+        : reference,
+    )
+    .filter(
+      (reference): reference is { title: string; url: string } =>
+        Boolean(reference.url) && Boolean(reference.title),
+    );
+}

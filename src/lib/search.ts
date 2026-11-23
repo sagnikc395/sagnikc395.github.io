@@ -101,9 +101,9 @@ const pages: SearchDoc[] = [
   doc({
     id: "page:/projects",
     kind: "page",
-    title: "Projects",
+    title: "Research",
     href: "/projects",
-    summary: "An index of some of my open source work.",
+    summary: "Interpretability work, and the software I build around it.",
   }),
   doc({
     id: "page:/reading-list",
@@ -120,9 +120,9 @@ const pages: SearchDoc[] = [
     summary: "My notes on the papers in the reading list.",
   }),
   doc({
-    id: "page:resume",
+    id: "page:cv",
     kind: "page",
-    title: "Resume",
+    title: "CV",
     href: "/assets/pdf/SagnikChatterjee-Resume.pdf",
     external: true,
     summary: "CV, PDF.",

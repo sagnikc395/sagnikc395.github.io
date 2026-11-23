@@ -1,24 +1,35 @@
 import React from "react";
+import { lastUpdated } from "../updated";
+import { CV, EMAIL, GITHUB, LINKEDIN, SCHOLAR } from "../site";
+import { formatTime } from "../utils";
 
 const Footer: React.FC = () => {
   return (
     <footer className="wrap site-footer">
       <p>
-        <a href="mailto:sagnikchatte@umass.edu">sagnikchatte@umass.edu</a>
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
         {" · "}
-        <a rel="external" href="https://github.com/sagnikc395">
+        <a rel="external" href={GITHUB}>
           GitHub
         </a>
         {" · "}
-        <a rel="external" href="https://www.linkedin.com/in/sagnikchatterjee3/">
+        <a rel="external" href={LINKEDIN}>
           LinkedIn
         </a>
         {" · "}
-        <a rel="external" href="https://scholar.google.com/citations?user=B6nGdVsAAAAJ&hl=en">
+        <a rel="external" href={SCHOLAR}>
           Google Scholar
         </a>
+        {" · "}
+        <a rel="external" href={CV}>
+          CV
+        </a>
       </p>
-      <p className="muted">Last updated: September 2026.</p>
+      {lastUpdated && (
+        <p className="muted">
+          Last updated: {formatTime("%B %Y", lastUpdated)}.
+        </p>
+      )}
     </footer>
   );
 };

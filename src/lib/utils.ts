@@ -10,11 +10,21 @@ const utcYear = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
+const utcMonthYear = new Intl.DateTimeFormat("en-GB", {
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
 export function formatTime(format: string, date: Date | string): string {
   const value = new Date(date);
 
   if (format === "%Y") {
     return utcYear.format(value);
+  }
+
+  if (format === "%B %Y") {
+    return utcMonthYear.format(value);
   }
 
   return longUtcDate.format(value);
