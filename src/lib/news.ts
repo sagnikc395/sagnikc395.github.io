@@ -22,12 +22,6 @@ export interface NewsItem {
 export const NEWS_LIMIT = 5;
 
 export const news: NewsItem[] = [
-  // Held back while the experiments run; restore with the project.
-  // {
-  //   date: "2026-09-03",
-  //   text: "Wrote up Decodability is not localization, on the gap between detecting that a reasoning trace has gone wrong and naming the step where it did.",
-  //   href: "/research/tracing-math",
-  // },
   {
     date: "2026-08-11",
     text: "Released a study of when sparse-autoencoder features are worth their cost over linear directions for refusal steering.",

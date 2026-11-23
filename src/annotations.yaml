@@ -542,18 +542,6 @@ https://github.com/sagnikc395/refusal-steering-using-saes:
   abstract: >-
     Do SAE Features Outperform Simple Baselines for Detecting and Steering Refusal? [NEMI Workshop
     2026] Written in Jupyter Notebook.
-https://github.com/sagnikc395/tracing-math:
-  title: sagnikc395/tracing-math
-  author: sagnikc395
-  date: "2026-09-03"
-  abstract: >-
-    Can Model Internals detect invalid Mathematical Reasoning before the Output Does ?  Written in
-    Python.
-https://github.com/sagnikc395/tracing-math/blob/main/REPORT.md:
-  title: tracing-math/REPORT.md at main · sagnikc395/tracing-math
-  abstract: >-
-    Can Model Internals detect invalid Mathematical Reasoning before the Output Does ? -
-    sagnikc395/tracing-math
 https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct:
   title: Qwen/Qwen2.5-0.5B-Instruct · Hugging Face
   abstract: >-
