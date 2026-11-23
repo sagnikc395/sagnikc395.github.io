@@ -26,10 +26,6 @@ const Research: React.FC = () => {
 
         <ProjectList items={research} />
 
-        <p className="section-note">
-          The tools I build around this work are under{" "}
-          <Link to="/engineering">engineering</Link>.
-        </p>
       </section>
     </>
   );
