@@ -13,6 +13,7 @@ import readingListSource from "../../reading/READING_LIST.md?raw";
 import { parseReadingList } from "./readingList";
 import { notes as noteEntries } from "./notes";
 import { pathOf } from "./projects";
+import { hasNotes, hasReadingList } from "./sections";
 import { AFFILIATION, RESEARCH_INTERESTS } from "./site";
 import { isoDate } from "./utils";
 
@@ -97,7 +98,8 @@ const pages: SearchDoc[] = [
     kind: "page",
     title: "Engineering",
     href: "/engineering",
-    summary: "Infrastructure and tools I build, mostly around running and watching models.",
+    summary:
+      "Infrastructure and tools I build, mostly around running and watching models.",
   }),
   doc({
     id: "page:/blog",
@@ -113,20 +115,28 @@ const pages: SearchDoc[] = [
     href: "/research",
     summary: "Interpretability work, and the software I build around it.",
   }),
-  doc({
-    id: "page:/reading-list",
-    kind: "page",
-    title: "Reading list",
-    href: "/reading-list",
-    summary: "Papers and articles I am reading lately.",
-  }),
-  doc({
-    id: "page:/notes",
-    kind: "page",
-    title: "Notes",
-    href: "/notes",
-    summary: "My notes on the papers in the reading list.",
-  }),
+  ...(hasReadingList
+    ? [
+        doc({
+          id: "page:/reading-list",
+          kind: "page" as const,
+          title: "Reading list",
+          href: "/reading-list",
+          summary: "Papers and articles I am reading lately.",
+        }),
+      ]
+    : []),
+  ...(hasNotes
+    ? [
+        doc({
+          id: "page:/notes",
+          kind: "page" as const,
+          title: "Notes",
+          href: "/notes",
+          summary: "My notes on the papers in the reading list.",
+        }),
+      ]
+    : []),
   doc({
     id: "page:cv",
     kind: "page",

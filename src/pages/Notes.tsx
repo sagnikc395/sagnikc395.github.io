@@ -1,8 +1,9 @@
-import React, { useMemo } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { formatTime, isoDate } from "../lib/utils";
 import { notes, type NoteEntry } from "../lib/notes";
+import { hasNotes, hasReadingList } from "../lib/sections";
 
 /** Groups notes by year, newest first, the way the reading list groups by month. */
 function byYear(entries: NoteEntry[]): { year: string; items: NoteEntry[] }[] {
@@ -23,6 +24,15 @@ function byYear(entries: NoteEntry[]): { year: string; items: NoteEntry[] }[] {
 
 const Notes: React.FC = () => {
   const years = useMemo(() => byYear(notes), []);
+  const navigate = useNavigate();
+
+  // Nothing to show is not a page, so send it to the 404 rather than render
+  // an empty heading.
+  useEffect(() => {
+    if (!hasNotes) navigate("/404", { replace: true });
+  }, [navigate]);
+
+  if (!hasNotes) return null;
 
   return (
     <>
@@ -34,36 +44,36 @@ const Notes: React.FC = () => {
       <section className="wrap">
         <h2>Notes</h2>
         <p className="muted">
-          What I took away from the papers on my{" "}
-          <Link to="/reading-list">reading list</Link>.
+          What I took away from the papers I have been reading
+          {hasReadingList && (
+            <>
+              , which are listed on my{" "}
+              <Link to="/reading-list">reading list</Link>
+            </>
+          )}
+          .
         </p>
 
-        {notes.length === 0 ? (
-          <p className="muted">No notes yet.</p>
-        ) : (
-          years.map((group) => (
-            <React.Fragment key={group.year}>
-              <h3 className="reading-section">{group.year}</h3>
-              <ul className="entries">
-                {group.items.map((note) => (
-                  <li key={note.slug}>
-                    <Link to={`/notes/${note.slug}`} className="entry-title">
-                      {note.title}
-                    </Link>
-                    <br />
-                    <span className="entry-meta small">
-                      {formatTime("%d %B %Y", note.date)}
-                      {note.venue && ` · ${note.venue}`}
-                    </span>
-                    {note.excerpt && (
-                      <p className="entry-note">{note.excerpt}</p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </React.Fragment>
-          ))
-        )}
+        {years.map((group) => (
+          <React.Fragment key={group.year}>
+            <h3 className="reading-section">{group.year}</h3>
+            <ul className="entries">
+              {group.items.map((note) => (
+                <li key={note.slug}>
+                  <Link to={`/notes/${note.slug}`} className="entry-title">
+                    {note.title}
+                  </Link>
+                  <br />
+                  <span className="entry-meta small">
+                    {formatTime("%d %B %Y", note.date)}
+                    {note.venue && ` · ${note.venue}`}
+                  </span>
+                  {note.excerpt && <p className="entry-note">{note.excerpt}</p>}
+                </li>
+              ))}
+            </ul>
+          </React.Fragment>
+        ))}
       </section>
     </>
   );

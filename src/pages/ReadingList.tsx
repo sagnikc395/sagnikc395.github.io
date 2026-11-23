@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { formatTime } from "../lib/utils";
 import {
@@ -10,6 +10,7 @@ import {
   type ReadingMonth,
 } from "../lib/readingList";
 import { noteFor } from "../lib/notes";
+import { hasNotes, hasReadingList } from "../lib/sections";
 import readingListSource from "../../reading/READING_LIST.md?raw";
 
 function MonthList({
@@ -96,6 +97,14 @@ const ReadingList: React.FC = () => {
 
   const totalForYear = filteredItems.length;
   const doneForYear = completed.length;
+  const navigate = useNavigate();
+
+  // An empty reading list is not a page worth serving.
+  useEffect(() => {
+    if (!hasReadingList) navigate("/404", { replace: true });
+  }, [navigate]);
+
+  if (!hasReadingList) return null;
 
   return (
     <>
@@ -112,6 +121,12 @@ const ReadingList: React.FC = () => {
             <>
               {" "}
               {doneForYear} of {totalForYear} read in {selectedYear}.
+            </>
+          )}
+          {hasNotes && (
+            <>
+              {" "}
+              What I made of them is in my <Link to="/notes">notes</Link>.
             </>
           )}
         </p>

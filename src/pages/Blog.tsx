@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { coursework, writing } from "../lib/posts";
 import { courseProjects, linksOf, pathOf } from "../lib/projects";
+import { hasNotes, hasReadingList } from "../lib/sections";
 import { formatTime, isoDate } from "../lib/utils";
 
 interface Row {
@@ -99,11 +100,17 @@ const Blog: React.FC = () => {
           </>
         )}
 
-        <p className="section-note">
-          Also here: a <Link to="/reading-list">reading list</Link> of the
-          papers I am working through, and my <Link to="/notes">notes</Link> on
-          them.
-        </p>
+        {(hasReadingList || hasNotes) && (
+          <p className="section-note">
+            Also here:{" "}
+            {hasReadingList && <Link to="/reading-list">a reading list</Link>}
+            {hasReadingList &&
+              hasNotes &&
+              " of the papers I am working through, and "}
+            {hasNotes && <Link to="/notes">my notes</Link>}
+            {hasNotes && " on them"}.
+          </p>
+        )}
       </section>
     </>
   );

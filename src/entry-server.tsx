@@ -3,6 +3,7 @@ import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { head } from "./lib/head";
 import { pathOf, projects } from "./lib/projects";
+import { hasNotes, hasReadingList } from "./lib/sections";
 import { preloadRoute, slugsOf } from "./lib/content";
 import { peekContent } from "./lib/content";
 import type { Note, Post } from "./lib/types";
@@ -28,7 +29,9 @@ export async function render(url: string): Promise<Rendered> {
 
 /** Every URL the build should emit as a real HTML file. */
 export async function routes(): Promise<string[]> {
-  const list = ["/", "/blog", "/research", "/engineering", "/reading-list", "/notes", "/404"];
+  const list = ["/", "/blog", "/research", "/engineering", "/404"];
+  if (hasReadingList) list.push("/reading-list");
+  if (hasNotes) list.push("/notes");
 
   for (const slug of slugsOf("post")) {
     const url = `/blog/${slug}`;

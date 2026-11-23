@@ -1,15 +1,17 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
+import { hasReadingList } from "../sections";
 import { CV } from "../site";
 import SearchPalette from "./SearchPalette";
 import ThemeToggle from "./ThemeToggle";
 
-// Reading and Notes are not in the nav on purpose: they sit at the foot of
-// the writing page, one click down, so the top row stays research-first.
+// Notes stay out of the nav on purpose: they hang off the reading list, which
+// is where someone looking for them is already standing.
 const links = [
   { name: "Research", href: "/research" },
   { name: "Engineering", href: "/engineering" },
   { name: "Writing", href: "/blog" },
+  ...(hasReadingList ? [{ name: "Reading", href: "/reading-list" }] : []),
 ];
 
 const external = [{ name: "CV", href: CV }];
