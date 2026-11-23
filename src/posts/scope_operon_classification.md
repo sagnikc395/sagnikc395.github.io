@@ -13,70 +13,70 @@ tags:
 
 # Can Protein Language Models Tell Which Genes Work Together?
 
-Bacteria are economical organisms. When they need to produce a set of proteins that work together — say, the enzymes for metabolizing a specific sugar, they often pack the corresponding genes into a single transcription unit called an **operon**. One promoter, one mRNA, multiple proteins. It's a neat trick for coordinating expression of functionally related genes.
+Bacteria are economical organisms. When they need a set of proteins that work together, say the enzymes for metabolizing a particular sugar, they often pack the corresponding genes into a single transcription unit called an operon. One promoter, one mRNA, multiple proteins. It is a neat trick for coordinating the expression of functionally related genes.
 
-Knowing which genes are co-operonic matters a lot. Operon structure tells you about regulatory relationships, helps you annotate the function of unknown genes by their neighbors, and has direct implications for identifying drug targets. The problem is that experimentally confirming operon membership (via RT-PCR or RNA-seq) is slow and largely limited to a handful of well-studied bacteria. For the vast majority of sequenced microbial genomes, we don't have this data.
+Knowing which genes are co-operonic matters. Operon structure tells you about regulatory relationships, helps you annotate the function of unknown genes from their neighbors, and feeds directly into identifying drug targets. The problem is that confirming operon membership experimentally, by RT-PCR or RNA-seq, is slow and largely limited to a handful of well-studied bacteria. For the vast majority of sequenced microbial genomes, the data does not exist.
 
 So, can we predict it from sequence alone?
 
-This is what SCOPE (Siamese Contrastive Operon Pair Embeddings) tried to answer. Done with Akarsh Gupta and Kenneth Rodrigues, the project compared protein language model embeddings against traditional hand-crafted features for the binary task of operon pair classification, given two consecutive genes in a genome, do they belong to the same transcription unit?
+That is what SCOPE (Siamese Contrastive Operon Pair Embeddings) tried to answer. Done with Akarsh Gupta and Kenneth Rodrigues, the project compared protein language model embeddings against traditional hand-crafted features on a binary task: given two consecutive genes in a genome, do they belong to the same transcription unit?
 
 Link to the pre-print: [arxiv](https://arxiv.org/abs/2605.11022)
 
 ## Setup
 
-The task is a pairwise binary classification problem. For each pair of neighboring protein sequences, predict: operonic (1) or not (0). This framing comes from the DGEB benchmark (Diverse Genomic Embedding Benchmark), which evaluates whether learned sequence representations encode biologically meaningful relationships.
+The task is pairwise binary classification. For each pair of neighboring protein sequences, predict operonic (1) or not (0). The framing comes from the DGEB benchmark (Diverse Genomic Embedding Benchmark), which evaluates whether learned sequence representations encode biologically meaningful relationships.
 
-We tested four models:
+We tested four models.
 
-**Physicochemical baselines** Logistic regression and XGBoost operating on a 305-dimensional feature vector encoding amino acid composition, hydrophobicity, net charge, molecular weight, Shannon entropy, and biochemical group frequencies. For each pair, these features are combined via a Siamese interaction pattern: concatenation, signed difference, absolute difference, and element-wise product.
+The physicochemical baselines are logistic regression and XGBoost over a 305-dimensional feature vector encoding amino acid composition, hydrophobicity, net charge, molecular weight, Shannon entropy, and biochemical group frequencies. For each pair, those features are combined through a Siamese interaction pattern: concatenation, signed difference, absolute difference, and element-wise product.
 
-**Siamese MLP models** Two frozen protein language model encoders (ESM-2 3B and ProtBERT-BFD), each followed by a trained MLP classifier. The encoder produces a per-token embedding for each sequence, which gets mean-pooled to a fixed-size vector. The two vectors are fused using the same Siamese interaction pattern as the baselines, then passed through the MLP to produce a classification probability.
+The Siamese MLP models use two frozen protein language model encoders, ESM-2 3B and ProtBERT-BFD, each followed by a trained MLP classifier. The encoder produces a per-token embedding for each sequence, mean-pooled to a fixed-size vector. The two vectors are fused with the same Siamese interaction pattern as the baselines, then passed through the MLP for a classification probability.
 
-The Siamese setup is the same across all four models, what differs is whether the input representation comes from hand-crafted chemistry or from a transformer that's read 250 million protein sequences.
+The Siamese setup is identical across all four models. What differs is whether the input representation comes from hand-crafted chemistry or from a transformer that has read 250 million protein sequences.
 
 ### Why Siamese?
 
-The standard DGEB approach embeds each sequence independently and computes cosine similarity. That's unsupervised — no training on the classification task at all. Our hypothesis was that a learned classifier over the _joint_ embedding space should do better, because cosine similarity has a known flaw: its behavior depends heavily on the geometry induced by the encoder's training objective, and that geometry isn't necessarily aligned with what you want for binary classification.
+The standard DGEB approach embeds each sequence independently and computes cosine similarity, with no training on the classification task at all. Our hypothesis was that a learned classifier over the *joint* embedding space should do better, because cosine similarity has a known flaw: its behavior depends on the geometry induced by the encoder's training objective, and that geometry is not necessarily aligned with what you want for binary classification.
 
-The Siamese MLP learns a decision boundary in the fused interaction space rather than relying on angular distance alone. This is theoretically better motivated for classification. Whether it actually helps in practice is a different question, and the answer turned out to be more mixed than we expected.
+The Siamese MLP learns a decision boundary in the fused interaction space instead of relying on angular distance alone, which is better motivated for classification in theory. Whether it helps in practice is a separate question, and the answer turned out messier than we expected.
 
 ## Results
 
-The clearest result: protein language model embeddings are substantially better than physicochemical features.
+Protein language model embeddings beat physicochemical features by a wide margin.
 
-| Model                      | ROC-AUC    | Average Precision |
-| -------------------------- | ---------- | ----------------- |
-| Logistic Regression        | 0.6252     | 0.41              |
-| XGBoost                    | 0.6160     | 0.40              |
-| ESM-2 3B + MLP             | **0.7104** | 0.52              |
-| ProtBERT-BFD + MLP         | 0.7064     | 0.51              |
-| DGEB baseline (cosine sim) | —          | 0.52              |
+| Model                      | ROC-AUC | Average Precision |
+| -------------------------- | ------- | ----------------- |
+| Logistic Regression        | 0.6252  | 0.41              |
+| XGBoost                    | 0.6160  | 0.40              |
+| ESM-2 3B + MLP             | 0.7104  | 0.52              |
+| ProtBERT-BFD + MLP         | 0.7064  | 0.51              |
+| DGEB baseline (cosine sim) | n/a     | 0.52              |
 
-The ~10 percentage point jump in ROC-AUC from physicochemical to PLM-based models is meaningful. Amino acid composition and hydrophobicity statistics simply don't capture enough about what a protein does to reliably identify functional co-membership. A transformer trained on evolutionary sequence data encodes something richer like functional relationships, conserved motifs, structural tendencies, features that the hand-crafted features miss.
+The roughly 10 point jump in ROC-AUC from physicochemical to PLM-based models is real. Amino acid composition and hydrophobicity statistics do not capture enough about what a protein does to identify functional co-membership reliably. A transformer trained on evolutionary sequence data encodes something richer: functional relationships, conserved motifs, structural tendencies, none of which survive as hand-crafted summary statistics.
 
-The more interesting finding is the second part: our Siamese MLP doesn't significantly improve over the DGEB cosine similarity baseline in Average Precision. The DGEB baseline uses ESM-2 embeddings plus cosine similarity and gets 0.5247. Our ESM-2 3B + MLP gets 0.5172, marginally worse, despite being a learned classifier. ProtBERT-BFD + MLP gets 0.5074.
+The second half of the result is stranger. Our Siamese MLP does not meaningfully improve on the DGEB cosine similarity baseline in Average Precision. DGEB uses ESM-2 embeddings plus cosine similarity and gets 0.5247. Our ESM-2 3B + MLP gets 0.5172, marginally worse, despite being a learned classifier. ProtBERT-BFD + MLP gets 0.5074.
 
-The learned classification head didn't add much. The embedding geometry already contains the signal needed for this task, and a simple similarity measure in that space captures most of it.
+The learned classification head added almost nothing. The embedding geometry already holds the signal this task needs, and a simple similarity measure in that space captures most of it.
 
 ## Surprise
 
-Despite falling slightly short of DGEB's Average Precision, our ESM-2 3B Siamese MLP achieves a ROC-AUC of 0.71, which is competitive with ESM-3 on the DGEB leaderboard. ESM-3 is a significantly newer and larger model. That our architecture using ESM-2 (an older, smaller encoder) gets comparable discrimination performance suggests that learned pairwise fusion may partially compensate for encoder limitations or at least that ROC-AUC and Average Precision are telling different stories here.
+Despite falling slightly short of DGEB's Average Precision, our ESM-2 3B Siamese MLP reaches a ROC-AUC of 0.71, competitive with ESM-3 on the DGEB leaderboard, and ESM-3 is a considerably newer and larger model. Getting comparable discrimination out of an older, smaller encoder suggests either that learned pairwise fusion partly compensates for encoder limitations, or that ROC-AUC and Average Precision are telling different stories here.
 
-The class imbalance matters for interpreting this. Most consecutive gene pairs in a genome are _not_ co-operonic, the positive class is genuinely rare. ROC-AUC is robust to class imbalance (it summarizes performance across all thresholds), while Average Precision is more sensitive to how well you rank positives at the top. The fact that our model's ROC-AUC holds up well but Average Precision doesn't suggests it's discriminating at a global level but struggling to precisely rank the genuinely co-operonic pairs above everything else.
+Class imbalance matters for reading this. Most consecutive gene pairs in a genome are *not* co-operonic, so the positive class is genuinely rare. ROC-AUC is robust to imbalance because it summarizes performance across all thresholds, while Average Precision is sensitive to how well you rank positives at the top. Our model holding up on ROC-AUC while slipping on Average Precision suggests it discriminates well globally and struggles to rank the genuinely co-operonic pairs above everything else.
 
 ## Analysis
 
-The main takeaway is that the encoder is the bottleneck, not the classification head. Once you have good protein embeddings, the geometry of that space already reflects functional relationships well enough that a cosine similarity score gets you most of the way there. Adding a learned MLP on top doesn't hurt, but it doesn't help much either.
+The bottleneck is the encoder rather than the classification head. Once you have good protein embeddings, the geometry of that space already reflects functional relationships well enough that cosine similarity gets you most of the way. A learned MLP on top does not hurt, and it does not help much either.
 
-This has a practical implication: for operon prediction at genome scale, you don't necessarily need to fine-tune a classifier. You can embed sequences with a pre-trained protein language model and compute pairwise similarities and get competitive results without any labeled training data for your target organism. That's useful when you're working on a poorly characterized microbe with no experimental operon annotations.
+That has a practical consequence: for operon prediction at genome scale, you do not need to fine-tune a classifier. Embed sequences with a pre-trained protein language model, compute pairwise similarities, and you get competitive results with no labeled training data for your target organism. That is worth a lot when you are working on a poorly characterized microbe with no experimental operon annotations.
 
-The physicochemical baseline results reinforce this from the other direction. Hydrophobicity and amino acid composition are real features of proteins, but they're nowhere near sufficient for this task. You need representations that encode evolutionary and functional context, and hand-crafted statistics don't do that.
+The physicochemical results make the same point from the other side. Hydrophobicity and amino acid composition are real features of proteins and nowhere near sufficient here. You need representations that encode evolutionary and functional context, and hand-crafted statistics do not.
 
 ## Future work
 
-The natural follow-up is to try newer encoders, ESM-3, ESM-C, or other recent protein language models to see if the Average Precision gap closes. If the embedding geometry improves, the classification performance should improve with it, with or without a learned head.
+The natural follow-up is newer encoders, ESM-3, ESM-C, or other recent protein language models, to see whether the Average Precision gap closes. If the embedding geometry improves, classification performance should improve with it, with or without a learned head.
 
-Alternatively, the fusion strategy could be revisited. Concatenation and element-wise products are a reasonable starting point, but cross-attention between the two sequence embeddings might capture inter-sequence relationships that the current fusion approach misses.
+The fusion strategy is also worth revisiting. Concatenation and element-wise products are a reasonable starting point, but cross-attention between the two sequence embeddings might capture inter-sequence relationships the current approach misses.
 
-Longer-term, the more interesting question is whether this scales. The whole point of a computational method for operon prediction is to work on organisms we know nothing about. Testing on phylogenetically diverse genomes — not just the well-studied bacteria that dominate training data, would tell us whether protein language model embeddings actually generalize here, or whether they're implicitly relying on the distribution of organisms they were trained on.
+Longer term, the question I care about is whether any of this scales. The whole point of a computational method for operon prediction is to work on organisms we know nothing about. Testing on phylogenetically diverse genomes, rather than the well-studied bacteria that dominate training data, would tell us whether protein language model embeddings generalize here, or whether they are leaning on the distribution of organisms they were trained on.
