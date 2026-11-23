@@ -5,7 +5,7 @@ tags:
   - supervised-learning
 date: 9/8/26
 authors: Faraz Torabi, Garrett Warnell et al
-url: https://arxiv.org/abs/1805.01954
+paper: https://arxiv.org/abs/1805.01954
 ---
 
 

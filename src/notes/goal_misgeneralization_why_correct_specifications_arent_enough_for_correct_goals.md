@@ -5,7 +5,7 @@ tags:
   - goal-misgeneralization
   - specification-gaming
 date: 9/21/26
-url: https://arxiv.org/pdf/2210.01790
+paper: https://arxiv.org/pdf/2210.01790
 authors: Rohin Shah, Vikrant Varma et all
 ---
 **(1)

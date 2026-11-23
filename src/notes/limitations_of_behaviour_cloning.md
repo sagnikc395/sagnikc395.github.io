@@ -5,7 +5,7 @@ tags:
   - behaviour-cloning
 date: 09/20/26
 authors: Stephane Rose, Geoffery Gordon et all
-url: https://proceedings.mlr.press/v15/ross11a/ross11a.pdf
+paper: https://proceedings.mlr.press/v15/ross11a/ross11a.pdf
 ---
 
 

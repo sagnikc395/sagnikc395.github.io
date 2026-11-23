@@ -4,7 +4,7 @@ tags:
   - rl
   - alignment
 author: Victoria Karkovna, Jonathan Uesato et all
-url: https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/
+paper: https://deepmind.google/blog/specification-gaming-the-flip-side-of-ai-ingenuity/
 date: 9/21/26
 ---
 - Specification Gaming 

@@ -5,7 +5,7 @@ tags:
   - rl
   - value-function
   - policy
-url: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
+paper: https://spinningup.openai.com/en/latest/spinningup/rl_intro.html
 authors: OpenAI
 ---
 ## main contributions of the paper:

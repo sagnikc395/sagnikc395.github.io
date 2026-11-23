@@ -69,6 +69,9 @@ function doc(
     summary: "",
     body: "",
     ...fields,
+    // A Markdown file with no frontmatter leaves title undefined. Falling back
+    // to the slug keeps one unfinished note out of the whole prerender.
+    title: fields.title || fields.id.split(":").pop() || fields.id,
     lc: { title: "", meta: "", summary: "", body: "" },
   };
   full.lc = {
