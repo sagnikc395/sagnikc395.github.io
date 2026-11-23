@@ -3,7 +3,13 @@ import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { cancelIdleRun, runWhenIdle } from "../lib/idle";
 import { news, NEWS_LIMIT } from "../lib/news";
-import { engineering, figureOf, linksOf, research } from "../lib/projects";
+import {
+  engineering,
+  figureOf,
+  linksOf,
+  pathOf,
+  research,
+} from "../lib/projects";
 import { AFFILIATION, EMAIL, RESEARCH_INTERESTS, SCHOLAR } from "../lib/site";
 import { formatTime } from "../lib/utils";
 
@@ -108,7 +114,7 @@ const Home: React.FC = () => {
             return (
               <li key={project.slug}>
                 <h3>
-                  <Link to={`/research/${project.slug}`}>{project.title}</Link>
+                  <Link to={pathOf(project)}>{project.title}</Link>
                 </h3>
 
                 <p className="entry-meta small">
@@ -119,7 +125,7 @@ const Home: React.FC = () => {
                 {figure && (
                   <Link
                     className="research-figure"
-                    to={`/research/${project.slug}`}
+                    to={pathOf(project)}
                   >
                     <img
                       src={figure}
@@ -148,6 +154,10 @@ const Home: React.FC = () => {
             );
           })}
         </ol>
+
+        <p>
+          <Link to="/research">All research</Link>
+        </p>
 
         {recentNews.length > 0 && (
           <>
@@ -183,7 +193,7 @@ const Home: React.FC = () => {
         <ul className="entries">
           {engineering.map((project) => (
             <li key={project.slug}>
-              <Link to={`/research/${project.slug}`}>{project.title}</Link>
+              <Link to={pathOf(project)}>{project.title}</Link>
               {project.date && (
                 <span className="entry-meta">
                   {" "}
@@ -194,6 +204,10 @@ const Home: React.FC = () => {
             </li>
           ))}
         </ul>
+
+        <p>
+          <Link to="/engineering">All engineering</Link>
+        </p>
 
         <h2>Writing</h2>
 

@@ -51,6 +51,24 @@ export const engineering: ProjectEntry[] = projects.filter(
   (project) => project.kind === "engineering",
 );
 
+/** Each section owns its own URL prefix, so a slug lives under its kind. */
+export const SECTION: Record<ProjectKind, string> = {
+  research: "/research",
+  engineering: "/engineering",
+};
+
+/** Where this project's page lives. */
+export function pathOf(project: Pick<ProjectEntry, "kind" | "slug">): string {
+  return `${SECTION[project.kind]}/${project.slug}`;
+}
+
+const kinds = new Map(projects.map((p) => [p.slug, p.kind]));
+
+/** The kind a slug belongs to, for redirecting the old /project/:slug URLs. */
+export function kindOf(slug: string | undefined): ProjectKind {
+  return (slug && kinds.get(slug)) || "research";
+}
+
 /**
  * The figure shown beside a research entry. Only absolute URLs are used here:
  * a repo-relative path needs the image glob that the project page carries, and

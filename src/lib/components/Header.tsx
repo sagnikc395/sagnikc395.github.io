@@ -8,6 +8,7 @@ import ThemeToggle from "./ThemeToggle";
 // the writing page, one click down, so the top row stays research-first.
 const links = [
   { name: "Research", href: "/research" },
+  { name: "Engineering", href: "/engineering" },
   { name: "Writing", href: "/blog" },
 ];
 

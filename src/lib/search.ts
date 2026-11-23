@@ -12,6 +12,7 @@
 import readingListSource from "../../reading/READING_LIST.md?raw";
 import { parseReadingList } from "./readingList";
 import { notes as noteEntries } from "./notes";
+import { pathOf } from "./projects";
 import { AFFILIATION, RESEARCH_INTERESTS } from "./site";
 import { isoDate } from "./utils";
 
@@ -92,6 +93,13 @@ const pages: SearchDoc[] = [
     summary: `${AFFILIATION.join(". ")}. Research interests: ${RESEARCH_INTERESTS}`,
   }),
   doc({
+    id: "page:/engineering",
+    kind: "page",
+    title: "Engineering",
+    href: "/engineering",
+    summary: "Infrastructure and tools I build, mostly around running and watching models.",
+  }),
+  doc({
     id: "page:/blog",
     kind: "page",
     title: "Writing",
@@ -163,7 +171,7 @@ const projects: SearchDoc[] = Object.entries(projectMeta)
       id: `project:${project.slug}`,
       kind: "project",
       title: project.title,
-      href: `/research/${project.slug}`,
+      href: pathOf(project),
       date: project.date ? String(project.date).slice(0, 10) : undefined,
       meta: project.topics?.join(", "),
       summary: project.lead || project.excerpt || "",

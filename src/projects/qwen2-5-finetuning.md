@@ -1,5 +1,5 @@
 ---
-kind: research
+kind: engineering
 title: Fine-Tuning Qwen2.5 with LoRA and Unsloth
 date: 2026-07-30
 lead: A small end-to-end fine-tuning pipeline for a 4-bit Qwen2.5 chat model, written to find out what each part of LoRA training actually does.

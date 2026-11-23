@@ -39,6 +39,6 @@ export const news: NewsItem[] = [
   {
     date: "2026-05-20",
     text: "Built Anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
-    href: "/research/anchora",
+    href: "/engineering/anchora",
   },
 ];
