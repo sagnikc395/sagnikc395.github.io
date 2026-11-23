@@ -1,6 +1,6 @@
 ---
 kind: research
-title: "Decodability is not localization — tracing math errors in Qwen2.5-Math"
+title: "Decodability is not localization: tracing math errors in Qwen2.5-Math"
 date: 2026-09-03
 lead: A linear probe on Qwen2.5-Math-1.5B reads "this trace has gone wrong" at AUROC 0.866, but names the first wrong step only 28.9% of the time, and fires on 39% of solutions that were correct all along. Ranking a trace and thresholding one turn out to be different problems.
 topics: [mechanistic-interpretability, probing, llm-reasoning, processbench, qwen, error-detection]
@@ -13,7 +13,7 @@ references:
   - title: tracing-math
     url: https://github.com/sagnikc395/tracing-math
     author: Sagnik Chatterjee
-  - title: "REPORT.md — comprehensive report"
+  - title: "REPORT.md: comprehensive report"
     url: https://github.com/sagnikc395/tracing-math/blob/main/REPORT.md
     author: Sagnik Chatterjee
   - title: "Qwen2.5-Math Technical Report"

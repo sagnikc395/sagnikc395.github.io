@@ -120,7 +120,7 @@ const Home: React.FC = () => {
                   >
                     <img
                       src={figure}
-                      alt={`${project.title} — headline figure`}
+                      alt={`${project.title}, headline figure`}
                       loading="lazy"
                       decoding="async"
                     />

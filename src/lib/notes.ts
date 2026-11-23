@@ -2,7 +2,7 @@
  * Notes are my own write-ups of the references in reading/READING_LIST.md: one
  * Markdown file per reference, in src/notes/.
  *
- * Titles, dates and paper links are eager — the notes index, the reading list
+ * Titles, dates and paper links are eager, because the notes index, the reading list
  * and the search palette all need them up front, and they are a few hundred
  * bytes each. The prose itself stays code-split through src/lib/content.ts.
  */

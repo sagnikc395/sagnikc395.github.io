@@ -2,8 +2,8 @@
  * Projects, split by what they are rather than by where they live.
  *
  * `kind: research` in the frontmatter marks the interpretability work, which
- * the home page renders in paper form — title, venue and year, the lead as an
- * abstract, a figure, then a row of links. Everything else is `engineering`
+ * the home page renders in paper form (title, venue and year, the lead as an
+ * abstract, a figure, then a row of links). Everything else is `engineering`
  * and gets one line. Both come from the same src/projects/*.md files; only the
  * presentation differs.
  */
@@ -92,7 +92,7 @@ export function figureOf(project: ProjectEntry): string | undefined {
   return project.image && isURL(project.image) ? project.image : undefined;
 }
 
-/** The project's own links — repo, write-up, paper — for the link row. */
+/** The project's own links (repo, write-up, paper) for the link row. */
 export function linksOf(project: ProjectEntry) {
   return (project.references ?? [])
     .map((reference) =>

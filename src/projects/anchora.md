@@ -1,6 +1,6 @@
 ---
 kind: engineering
-title: "Anchora — a workflow engine for agents"
+title: "anchora, a workflow engine for agents"
 date: 2026-05-20
 lead: A Go service that runs small DAGs of dependent agent calls, inline in the request or as durable jobs backed by PostgreSQL and Redis. Leases, fenced writes, and resume-from-progress mean a worker dying costs only the work actually lost.
 topics: [go, distributed-systems, workflow-engine, agents, postgresql, redis]
@@ -10,7 +10,7 @@ references:
   - title: anchora
     url: https://github.com/sagnikc395/anchora
     author: Sagnik Chatterjee
-  - title: Eino — LLM application framework for Go
+  - title: "Eino: an LLM application framework for Go"
     url: https://github.com/cloudwego/eino
     author: CloudWeGo
   - title: Hugging Face Inference Providers
@@ -25,7 +25,7 @@ references:
 
 Most of the agent orchestration I had written before this was a loop with a list of prompts in it. That works right up until two steps could run at once, or one step needs another's output, or the process dies halfway through and there is nothing to resume from.
 
-Anchora is my attempt to take that seriously without building a platform. It runs small workflows made of dependent agent calls: you describe the steps, the engine checks that their dependencies form a valid DAG, runs whatever is ready at the same time, and makes successful outputs available to later steps. There is no UI, no authentication, and no scheduler. Agents are the one abstraction.
+anchora is my attempt to take that seriously without building a platform. It runs small workflows made of dependent agent calls: you describe the steps, the engine checks that their dependencies form a valid DAG, runs whatever is ready at the same time, and makes successful outputs available to later steps. There is no UI, no authentication, and no scheduler. Agents are the one abstraction.
 
 ## The workflow shape
 

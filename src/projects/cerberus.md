@@ -1,6 +1,6 @@
 ---
 kind: engineering
-title: "Cerberus — a monitoring plane for agents"
+title: "cerberus, a monitoring plane for agents"
 date: 2026-11-17
 lead: A Go control plane that takes events from AI agents, runs pluggable guardrail checks over them in cost-ordered tiers, applies per-agent policy, and routes the ambiguous cases to human review. Every check reports measured precision and recall, enforced in CI.
 topics: [go, agents, guardrails, monitoring, evaluation, llm-safety]
@@ -19,7 +19,7 @@ references:
 
 Guardrails around agents usually arrive as a pile of regexes nobody measures. You can tell they fire. You cannot tell how often they fire on traffic that was fine, and you cannot tell whether last week's change to one of them made things worse.
 
-Cerberus treats each check as something with a version and a measured accuracy. Agents send events, the engine evaluates them, per-agent policy turns verdicts into actions, and anything ambiguous waits for a human. It runs in one Go process, built on top of [anchora](https://github.com/sagnikc395/anchora).
+cerberus treats each check as something with a version and a measured accuracy. Agents send events, the engine evaluates them, per-agent policy turns verdicts into actions, and anything ambiguous waits for a human. It runs in one Go process, built on top of [anchora](https://github.com/sagnikc395/anchora).
 
 ## How a check works
 
@@ -115,10 +115,10 @@ Obfuscation, multilingual input, and encoding tricks are where it currently fail
 ## How it runs
 
 ```text
-Agent or SDK -> HTTP API -> Anchora workflow -> Checks -> Policy -> Evaluation and review
+Agent or SDK -> HTTP API -> anchora workflow -> Checks -> Policy -> Evaluation and review
 ```
 
-Each event becomes one workflow keyed by its event ID. Checks run in parallel within a tier, and a held event creates a review item whose reviewer label feeds back into the eval set. In PostgreSQL mode, Anchora checkpoints workflow progress while Cerberus stores evaluations, reviews, and session totals in the same database. With `NATS_URL` set, the API publishes asynchronous reports to JetStream instead of starting workflows inline.
+Each event becomes one workflow keyed by its event ID. Checks run in parallel within a tier, and a held event creates a review item whose reviewer label feeds back into the eval set. In PostgreSQL mode, anchora checkpoints workflow progress while cerberus stores evaluations, reviews, and session totals in the same database. With `NATS_URL` set, the API publishes asynchronous reports to JetStream instead of starting workflows inline.
 
 Evaluation and review records mask detected personal data and credentials while keeping byte offsets intact, so a reviewer can still see where in the text something fired. Workflow inputs and session history can hold raw traffic, so in PostgreSQL mode the database and its backups need protecting like the traffic itself.
 

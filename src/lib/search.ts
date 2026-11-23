@@ -2,8 +2,8 @@
  * The index behind ⌘K.
  *
  * Titles, dates, leads, topics and reading-list notes are already in the main
- * bundle — the home, blog, project and reading pages eager-import the same
- * `?meta` and `?raw` modules — so the base index below costs nothing extra.
+ * bundle, because the home, blog, project and reading pages eager-import the
+ * same `?meta` and `?raw` modules, so the base index below costs nothing extra.
  * Post and project *prose* is not in the bundle, and does not need to be until
  * someone actually searches: `loadSearchIndex` pulls it in through the `?search`
  * chunks (plain text, no HTML, no highlighting) the first time the palette opens.

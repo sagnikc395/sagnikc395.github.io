@@ -3,7 +3,8 @@
  *
  * These are seeded from what is already published on this site, because those
  * are the dates I can point at. The entries worth the most to a reader are the
- * ones only I know — joining a lab, a submission, an internship, a talk — so
+ * ones only I know, such as joining a lab, a submission, an internship or a
+ * talk, so
  * add those here as they happen and let the older lines fall off the list.
  *
  * `href` is optional: an internal route, or an absolute URL for anything
@@ -38,7 +39,7 @@ export const news: NewsItem[] = [
   },
   {
     date: "2026-05-20",
-    text: "Built Anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
+    text: "Built anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
     href: "/engineering/anchora",
   },
   {

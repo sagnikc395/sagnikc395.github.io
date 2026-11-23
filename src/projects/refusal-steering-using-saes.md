@@ -23,7 +23,7 @@ references:
   - title: Refusal in Language Models Is Mediated by a Single Direction
     url: https://arxiv.org/abs/2406.11717
     author: Arditi et al.
-  - title: AxBench — Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders
+  - title: "AxBench: Steering LLMs? Even Simple Baselines Outperform Sparse Autoencoders"
     url: https://arxiv.org/abs/2501.17148
     author: Wu et al.
   - title: Gemma Scope 2

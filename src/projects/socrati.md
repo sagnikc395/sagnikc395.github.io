@@ -1,6 +1,6 @@
 ---
 kind: course
-title: "Socrati — a Socratic tutor over your own course material"
+title: "socrati, a Socratic tutor over your own course material"
 date: 2026-06-06
 lead: A TypeScript app where students upload their course documents and talk to a tutor that asks guiding questions instead of answering them. Retrieval runs over the uploaded material, and anything slow, ingestion and voice, happens on a queue.
 topics:
@@ -17,7 +17,7 @@ references:
 
 A tutor that hands over the answer is a search engine with better manners. The interesting constraint is a tutor that will not do that, and that can only draw on the material the student is actually being examined on.
 
-Socrati takes uploaded course documents, makes them retrievable, and puts a Socratic system prompt in front of them. Students pick which documents a session covers, then ask questions by typing or by speaking.
+socrati takes uploaded course documents, makes them retrievable, and puts a Socratic system prompt in front of them. Students pick which documents a session covers, then ask questions by typing or by speaking.
 
 ## What it does
 
