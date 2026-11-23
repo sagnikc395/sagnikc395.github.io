@@ -129,6 +129,8 @@ const Home: React.FC = () => {
           <Link to="/projects">All projects</Link>
         </p>
 
+        <h2>UMass Webring</h2>
+
         <div id="umaring"></div>
       </section>
     </>
