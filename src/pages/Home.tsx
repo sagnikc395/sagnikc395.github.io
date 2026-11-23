@@ -197,7 +197,7 @@ const Home: React.FC = () => {
         </ul>
 
         <p>
-          <Link to="/engineering">All engineering</Link>
+          <Link to="/engineering">All engineering Projects </Link>
         </p>
 
         <h2>Writing</h2>
