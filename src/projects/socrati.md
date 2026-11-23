@@ -1,5 +1,5 @@
 ---
-kind: engineering
+kind: course
 title: "Socrati — a Socratic tutor over your own course material"
 date: 2026-06-06
 lead: A TypeScript app where students upload their course documents and talk to a tutor that asks guiding questions instead of answering them. Retrieval runs over the uploaded material, and anything slow, ingestion and voice, happens on a queue.

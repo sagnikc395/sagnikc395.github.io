@@ -1,4 +1,5 @@
 ---
+course: "CS590NN, UMass Amherst"
 title: "Does Showing Your Work Help LLMs Learn Tools? A Continual Learning Experiment"
 date: 2026-05-10
 tags: [nlp, llm, continual-learning, tool-use, qlora, fine-tuning, agents]

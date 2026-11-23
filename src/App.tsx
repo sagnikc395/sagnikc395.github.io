@@ -32,6 +32,7 @@ const App: React.FC = () => {
           <Route path="/research/:slug" element={<ProjectPage />} />
           <Route path="/engineering" element={<Engineering />} />
           <Route path="/engineering/:slug" element={<ProjectPage />} />
+          <Route path="/coursework/:slug" element={<ProjectPage />} />
 
           {/* The section used to live at /projects. Anything already linking
               there keeps working. */}

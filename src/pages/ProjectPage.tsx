@@ -4,7 +4,7 @@ import Seo from "../lib/components/Seo";
 import ProjectDetail from "../lib/components/ProjectDetail";
 import Utterances from "../lib/components/Utterances";
 import { loadContent, peekContent } from "../lib/content";
-import { kindOf, SECTION } from "../lib/projects";
+import { INDEX_OF, kindOf } from "../lib/projects";
 import type { Project } from "../lib/types";
 
 // The link previews carry the annotation table with them, so they load as their
@@ -49,8 +49,8 @@ const ProjectPage: React.FC = () => {
 
       <section className="wrap" ref={article}>
         <p>
-          <Link to={SECTION[kindOf(slug)]}>
-            &larr; Back to {kindOf(slug)}
+          <Link to={INDEX_OF[kindOf(slug)].href}>
+            &larr; Back to {INDEX_OF[kindOf(slug)].label}
           </Link>
         </p>
 

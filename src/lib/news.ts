@@ -41,4 +41,8 @@ export const news: NewsItem[] = [
     text: "Built Anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
     href: "/engineering/anchora",
   },
+  {
+    date: "2025-08-01",
+    text: "Started the MS in Computer Science at UMass Amherst.",
+  },
 ];

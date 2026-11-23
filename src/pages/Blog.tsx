@@ -1,54 +1,108 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
-import { formatTime } from "../lib/utils";
+import { coursework, writing } from "../lib/posts";
+import { courseProjects, linksOf, pathOf } from "../lib/projects";
+import { formatTime, isoDate } from "../lib/utils";
 
-const posts = import.meta.glob("../posts/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, any>;
+interface Row {
+  key: string;
+  title: string;
+  href: string;
+  /** Unquoted YAML dates arrive as Date objects, quoted ones as strings. */
+  date?: string | Date;
+  meta?: string;
+  note?: string;
+}
+
+const Entries: React.FC<{ items: Row[] }> = ({ items }) => (
+  <ul className="entries">
+    {items.map((row) => (
+      <li key={row.key}>
+        <Link to={row.href} className="entry-title">
+          {row.title}
+        </Link>
+        <br />
+        <span className="entry-meta small">
+          {row.date && formatTime("%d %B %Y", row.date)}
+          {row.meta && `${row.date ? " · " : ""}${row.meta}`}
+        </span>
+        {row.note && <p className="entry-note">{row.note}</p>}
+      </li>
+    ))}
+  </ul>
+);
+
+const postRows: Row[] = writing.map((post) => ({
+  key: `post:${post.slug}`,
+  title: post.title,
+  href: `/blog/${post.slug}`,
+  date: post.date,
+  note: post.description || post.excerpt,
+}));
+
+/** A write-up a course project already links to is listed once, as the
+    project, since that page carries the paper, the repo and the write-up. */
+const linkedWriteUps = new Set(
+  courseProjects.flatMap((project) =>
+    linksOf(project)
+      .map((link) => link.url)
+      .filter((url) => url.startsWith("/blog/")),
+  ),
+);
+
+/** Course write-ups and course projects in one list, newest first. */
+const courseRows: Row[] = [
+  ...coursework
+    .filter((post) => !linkedWriteUps.has(`/blog/${post.slug}`))
+    .map((post) => ({
+      key: `post:${post.slug}`,
+      title: post.title,
+      href: `/blog/${post.slug}`,
+      date: post.date,
+      meta: post.course,
+      note: post.description || post.excerpt,
+    })),
+  ...courseProjects.map((project) => ({
+    key: `project:${project.slug}`,
+    title: project.title,
+    href: pathOf(project),
+    date: project.date,
+    meta: project.venue,
+    note: project.lead,
+  })),
+].sort((a, b) =>
+  (b.date ? isoDate(b.date) : "").localeCompare(a.date ? isoDate(a.date) : ""),
+);
 
 const Blog: React.FC = () => {
-  const sortedPosts = Object.entries(posts)
-    .map(([path, post]) => ({
-      slug: path.split("/").pop()?.replace(".md", ""),
-      ...(post.default || post),
-    }))
-    .filter((post) => !post.draft)
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-
   return (
     <>
       <Seo
-        title="Sagnik Chatterjee - Blog"
+        title="Sagnik Chatterjee - Writing"
         description="My thoughts and writings"
       />
 
       <section className="wrap">
         <h2>Writing</h2>
 
-        <ul className="entries">
-          {sortedPosts.map((post) => {
-            const body = post.description || post.excerpt;
-            return (
-              <li key={post.slug}>
-                <Link to={`/blog/${post.slug}`} className="entry-title">
-                  {post.title}
-                </Link>
-                <br />
-                <span className="entry-meta small">
-                  {formatTime("%d %B %Y", post.date)}
-                </span>
-                {body && <p className="entry-note">{body}</p>}
-              </li>
-            );
-          })}
-        </ul>
+        <Entries items={postRows} />
+
+        {courseRows.length > 0 && (
+          <>
+            <h2>Course projects</h2>
+            <p className="section-note">
+              Work done for a course, with collaborators credited in each.
+            </p>
+
+            <Entries items={courseRows} />
+          </>
+        )}
 
         <p className="section-note">
           Also here: a <Link to="/reading-list">reading list</Link> of the
-          papers I am working through, and my{" "}
-          <Link to="/notes">notes</Link> on them.
+          papers I am working through, and my <Link to="/notes">notes</Link> on
+          them.
         </p>
       </section>
     </>

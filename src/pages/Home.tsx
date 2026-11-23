@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { cancelIdleRun, runWhenIdle } from "../lib/idle";
 import { news, NEWS_LIMIT } from "../lib/news";
+import { writing } from "../lib/posts";
 import {
   engineering,
   figureOf,
@@ -13,19 +14,9 @@ import {
 import { AFFILIATION, EMAIL, RESEARCH_INTERESTS, SCHOLAR } from "../lib/site";
 import { formatTime } from "../lib/utils";
 
-const postModules = import.meta.glob("../posts/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, any>;
-
-const recentPosts = Object.entries(postModules)
-  .map(([path, mod]) => ({
-    slug: path.split("/").pop()?.replace(".md", ""),
-    ...(mod.default || mod),
-  }))
-  .filter((entry) => !entry.draft)
-  .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-  .slice(0, 5);
+// Course write-ups are left out here: the work itself is already in the
+// research list above, and listing both put the same title on the page twice.
+const recentPosts = writing.slice(0, 5);
 
 const recentNews = news.slice(0, NEWS_LIMIT);
 
@@ -224,7 +215,7 @@ const Home: React.FC = () => {
         </ul>
 
         <p>
-          <Link to="/blog">All posts</Link>
+          <Link to="/blog">All posts, including course projects</Link>
         </p>
 
         <h2>UMass Webring</h2>

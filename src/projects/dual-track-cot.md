@@ -1,5 +1,5 @@
 ---
-kind: research
+kind: course
 title: "Dual-Track CoT: budget-aware stepwise guidance for small LMs"
 date: 2026-01-15
 venue: CS685, UMass Amherst

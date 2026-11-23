@@ -1,4 +1,5 @@
 ---
+course: "CS690U, UMass Amherst"
 title: "Can Protein Language Models Tell Which Genes Work Together? Operon Classification with Siamese Networks"
 date: 2026-05-10
 tags:

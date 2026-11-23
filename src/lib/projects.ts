@@ -11,7 +11,7 @@
 import { isURL } from "./utils";
 import type { Project } from "./types";
 
-export type ProjectKind = "research" | "engineering";
+export type ProjectKind = "research" | "engineering" | "course";
 
 export interface ProjectEntry extends Partial<Project> {
   slug: string;
@@ -35,8 +35,8 @@ export const projects: ProjectEntry[] = Object.entries(meta)
     return {
       ...fields,
       // Anything written before the split predates `kind`, and is engineering.
-      kind: (fields.kind === "research"
-        ? "research"
+      kind: (["research", "course"].includes(fields.kind)
+        ? fields.kind
         : "engineering") as ProjectKind,
       slug: path.split("/").pop()?.replace(/\.md$/, "") ?? path,
     };
@@ -51,10 +51,24 @@ export const engineering: ProjectEntry[] = projects.filter(
   (project) => project.kind === "engineering",
 );
 
+/** Projects built for a course. They are listed with the course write-ups. */
+export const courseProjects: ProjectEntry[] = projects.filter(
+  (project) => project.kind === "course",
+);
+
 /** Each section owns its own URL prefix, so a slug lives under its kind. */
 export const SECTION: Record<ProjectKind, string> = {
   research: "/research",
   engineering: "/engineering",
+  course: "/coursework",
+};
+
+/** Where a project's "back" link goes. Coursework has no index of its own;
+    it is listed on the writing page alongside the course write-ups. */
+export const INDEX_OF: Record<ProjectKind, { href: string; label: string }> = {
+  research: { href: "/research", label: "research" },
+  engineering: { href: "/engineering", label: "engineering" },
+  course: { href: "/blog", label: "course projects" },
 };
 
 /** Where this project's page lives. */

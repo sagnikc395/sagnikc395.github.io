@@ -158,7 +158,7 @@ const posts: SearchDoc[] = Object.entries(postMeta)
       title: post.title,
       href: `/blog/${post.slug}`,
       date: post.date ? String(post.date).slice(0, 10) : undefined,
-      meta: post.tags?.join(", "),
+      meta: [post.course, ...(post.tags ?? [])].filter(Boolean).join(", "),
       summary: post.description || post.excerpt || "",
     }),
   )

@@ -1,4 +1,5 @@
 ---
+course: "CS685 Advanced NLP, Fall 2025"
 title: "Dual-Track CoT: Budget-Aware Stepwise Guidance for Small LMs"
 date: 2026-01-15
 tags: [nlp, llm, chain-of-thought, reasoning, fine-tuning, process-supervision]

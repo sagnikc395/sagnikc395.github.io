@@ -1,5 +1,5 @@
 ---
-kind: research
+kind: course
 title: "SCOPE: Siamese contrastive operon pair embeddings"
 date: 2026-05-10
 venue: CS690U, UMass Amherst
