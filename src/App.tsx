@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import Header from "./lib/components/Header";
 import Footer from "./lib/components/Footer";
 import Home from "./pages/Home";
@@ -13,6 +13,12 @@ import NotePage from "./pages/NotePage";
 
 // The page components are a few KB in total, so they ride in the main bundle.
 // The heavy part, rendered Markdown, stays code-split via src/lib/content.ts.
+/** Sends an old /project/:slug URL to its /research/:slug equivalent. */
+const ProjectRedirect: React.FC = () => {
+  const { slug } = useParams();
+  return <Navigate to={`/research/${slug}`} replace />;
+};
+
 const App: React.FC = () => {
   return (
     <>
@@ -20,8 +26,13 @@ const App: React.FC = () => {
       <main>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/projects" element={<Projects />} />
-          <Route path="/project/:slug" element={<ProjectPage />} />
+          <Route path="/research" element={<Projects />} />
+          <Route path="/research/:slug" element={<ProjectPage />} />
+
+          {/* The section used to live at /projects. Anything already linking
+              there keeps working. */}
+          <Route path="/projects" element={<Navigate to="/research" replace />} />
+          <Route path="/project/:slug" element={<ProjectRedirect />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
           <Route path="/reading-list" element={<ReadingList />} />

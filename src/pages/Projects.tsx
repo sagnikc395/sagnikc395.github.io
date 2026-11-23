@@ -10,7 +10,7 @@ const Entries: React.FC<{ items: ProjectEntry[] }> = ({ items }) => (
   <ul className="entries">
     {items.map((project) => (
       <li key={project.slug}>
-        <Link to={`/project/${project.slug}`} className="entry-title">
+        <Link to={`/research/${project.slug}`} className="entry-title">
           {project.title}
         </Link>
         {project.date && (

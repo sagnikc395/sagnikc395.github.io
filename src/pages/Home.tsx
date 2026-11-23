@@ -108,7 +108,7 @@ const Home: React.FC = () => {
             return (
               <li key={project.slug}>
                 <h3>
-                  <Link to={`/project/${project.slug}`}>{project.title}</Link>
+                  <Link to={`/research/${project.slug}`}>{project.title}</Link>
                 </h3>
 
                 <p className="entry-meta small">
@@ -119,7 +119,7 @@ const Home: React.FC = () => {
                 {figure && (
                   <Link
                     className="research-figure"
-                    to={`/project/${project.slug}`}
+                    to={`/research/${project.slug}`}
                   >
                     <img
                       src={figure}
@@ -183,7 +183,7 @@ const Home: React.FC = () => {
         <ul className="entries">
           {engineering.map((project) => (
             <li key={project.slug}>
-              <Link to={`/project/${project.slug}`}>{project.title}</Link>
+              <Link to={`/research/${project.slug}`}>{project.title}</Link>
               {project.date && (
                 <span className="entry-meta">
                   {" "}

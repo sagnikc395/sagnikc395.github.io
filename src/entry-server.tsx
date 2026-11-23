@@ -27,7 +27,7 @@ export async function render(url: string): Promise<Rendered> {
 
 /** Every URL the build should emit as a real HTML file. */
 export async function routes(): Promise<string[]> {
-  const list = ["/", "/blog", "/projects", "/reading-list", "/notes", "/404"];
+  const list = ["/", "/blog", "/research", "/reading-list", "/notes", "/404"];
 
   for (const slug of slugsOf("post")) {
     const url = `/blog/${slug}`;
@@ -37,7 +37,7 @@ export async function routes(): Promise<string[]> {
   }
 
   for (const slug of slugsOf("project")) {
-    list.push(`/project/${slug}`);
+    list.push(`/research/${slug}`);
   }
 
   for (const slug of slugsOf("note")) {

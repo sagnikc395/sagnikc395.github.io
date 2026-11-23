@@ -99,10 +99,10 @@ const pages: SearchDoc[] = [
     summary: "All blog posts.",
   }),
   doc({
-    id: "page:/projects",
+    id: "page:/research",
     kind: "page",
     title: "Research",
-    href: "/projects",
+    href: "/research",
     summary: "Interpretability work, and the software I build around it.",
   }),
   doc({
@@ -163,7 +163,7 @@ const projects: SearchDoc[] = Object.entries(projectMeta)
       id: `project:${project.slug}`,
       kind: "project",
       title: project.title,
-      href: `/project/${project.slug}`,
+      href: `/research/${project.slug}`,
       date: project.date ? String(project.date).slice(0, 10) : undefined,
       meta: project.topics?.join(", "),
       summary: project.lead || project.excerpt || "",

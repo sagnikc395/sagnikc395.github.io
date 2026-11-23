@@ -24,12 +24,12 @@ export const news: NewsItem[] = [
   {
     date: "2026-09-03",
     text: "Wrote up Decodability is not localization, on the gap between detecting that a reasoning trace has gone wrong and naming the step where it did.",
-    href: "/project/tracing-math",
+    href: "/research/tracing-math",
   },
   {
     date: "2026-08-11",
     text: "Released a study of when sparse-autoencoder features are worth their cost over linear directions for refusal steering.",
-    href: "/project/refusal-steering-using-saes",
+    href: "/research/refusal-steering-using-saes",
   },
   {
     date: "2026-08-07",
@@ -39,6 +39,6 @@ export const news: NewsItem[] = [
   {
     date: "2026-05-20",
     text: "Built Anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
-    href: "/project/anchora",
+    href: "/research/anchora",
   },
 ];

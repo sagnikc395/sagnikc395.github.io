@@ -7,7 +7,7 @@ import ThemeToggle from "./ThemeToggle";
 // Reading and Notes are not in the nav on purpose: they sit at the foot of
 // the writing page, one click down, so the top row stays research-first.
 const links = [
-  { name: "Research", href: "/projects" },
+  { name: "Research", href: "/research" },
   { name: "Writing", href: "/blog" },
 ];
 

@@ -48,7 +48,7 @@ const ProjectPage: React.FC = () => {
 
       <section className="wrap" ref={article}>
         <p>
-          <Link to="/projects">&larr; Back to projects</Link>
+          <Link to="/research">&larr; Back to research</Link>
         </p>
 
         <ProjectDetail
