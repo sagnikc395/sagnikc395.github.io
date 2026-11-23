@@ -166,6 +166,7 @@ const posts: SearchDoc[] = Object.entries(postMeta)
 
 const projects: SearchDoc[] = Object.entries(projectMeta)
   .map(([path, mod]) => ({ slug: slugOf(path), ...(mod.default ?? mod) }))
+  .filter((project) => !project.draft)
   .map((project) =>
     doc({
       id: `project:${project.slug}`,

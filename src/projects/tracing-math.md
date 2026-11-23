@@ -1,4 +1,5 @@
 ---
+draft: true
 kind: research
 title: "Decodability is not localization: tracing math errors in Qwen2.5-Math"
 date: 2026-09-03

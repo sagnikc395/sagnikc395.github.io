@@ -19,6 +19,8 @@ export interface ProjectEntry extends Partial<Project> {
   kind: ProjectKind;
   /** Where the work appeared, when it appeared anywhere. */
   venue?: string;
+  /** Held back from every index until it is ready. */
+  draft?: boolean;
 }
 
 const meta = import.meta.glob("../projects/*.md", {
@@ -41,6 +43,7 @@ export const projects: ProjectEntry[] = Object.entries(meta)
       slug: path.split("/").pop()?.replace(/\.md$/, "") ?? path,
     };
   })
+  .filter((project) => !project.draft)
   .sort(byDateDesc);
 
 export const research: ProjectEntry[] = projects.filter(

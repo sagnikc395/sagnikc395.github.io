@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { head } from "./lib/head";
-import { kindOf, pathOf } from "./lib/projects";
+import { pathOf, projects } from "./lib/projects";
 import { preloadRoute, slugsOf } from "./lib/content";
 import { peekContent } from "./lib/content";
 import type { Note, Post } from "./lib/types";
@@ -37,8 +37,8 @@ export async function routes(): Promise<string[]> {
     list.push(url);
   }
 
-  for (const slug of slugsOf("project")) {
-    list.push(pathOf({ kind: kindOf(slug), slug }));
+  for (const project of projects) {
+    list.push(pathOf(project));
   }
 
   for (const slug of slugsOf("note")) {
