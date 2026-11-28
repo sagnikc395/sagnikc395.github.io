@@ -1,10 +1,9 @@
 ---
-kind: course
 title: "socrati, a Socratic tutor over your own course material"
 date: 2026-06-06
+venue: CS520, UMass Amherst
 lead: A TypeScript app where students upload their course documents and talk to a tutor that asks guiding questions instead of answering them. Retrieval runs over the uploaded material, and anything slow, ingestion and voice, happens on a queue.
-topics:
-  [typescript, nextjs, rag, supabase, pgvector, bullmq, education, llm]
+topics: [typescript, nextjs, rag, supabase, pgvector, bullmq, education, llm]
 image:
 subimages:
 references:

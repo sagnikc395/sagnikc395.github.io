@@ -1,18 +1,37 @@
 ---
-course: "CS690U, UMass Amherst"
-title: "Can Protein Language Models Tell Which Genes Work Together? Operon Classification with Siamese Networks"
+title: "SCOPE: Siamese contrastive operon pair embeddings"
 date: 2026-05-10
-tags:
+venue: CS690U, UMass Amherst
+lead: Do protein language model embeddings know which bacterial genes belong to the same transcription unit? They beat hand-crafted physicochemical features by about 10 points of ROC-AUC, and a learned Siamese classifier on top of them barely improves on plain cosine similarity. The encoder is the bottleneck, not the classification head.
+topics:
   [
-    bioinformatics,
-    nlp,
     protein-language-models,
     siamese-networks,
     computational-biology,
+    representation-learning,
+    dgeb,
+    bioinformatics,
+    nlp,
   ]
+image:
+subimages:
+references:
+  - title: "SCOPE (pre-print)"
+    url: https://arxiv.org/abs/2605.11022
+    author: Chatterjee, Gupta, Rodrigues
+  - title: operon-pair-classification
+    url: https://github.com/sagnikc395/operon-pair-classification
+    author: Sagnik Chatterjee
+  - title: "DGEB: Diverse Genomic Embedding Benchmark"
+    url: https://huggingface.co/datasets/tattabio/ecoli_operonic_pair
+    author: Tatta Bio
+  - title: ESM-2 3B
+    url: https://huggingface.co/facebook/esm2_t36_3B_UR50D
+    author: Lin et al.
+  - title: ProtBERT-BFD
+    url: https://huggingface.co/Rostlab/prot_bert_bfd
+    author: Elnaggar et al.
 ---
-
-# Can Protein Language Models Tell Which Genes Work Together?
 
 Bacteria are economical organisms. When they need a set of proteins that work together, say the enzymes for metabolizing a particular sugar, they often pack the corresponding genes into a single transcription unit called an operon. One promoter, one mRNA, multiple proteins. It is a neat trick for coordinating the expression of functionally related genes.
 
@@ -26,13 +45,13 @@ Link to the pre-print: [arxiv](https://arxiv.org/abs/2605.11022)
 
 ## Setup
 
-The task is pairwise binary classification. For each pair of neighboring protein sequences, predict operonic (1) or not (0). The framing comes from the DGEB benchmark (Diverse Genomic Embedding Benchmark), which evaluates whether learned sequence representations encode biologically meaningful relationships.
+The task is pairwise binary classification. For each pair of neighboring protein sequences, predict operonic (1) or not (0). The framing comes from the DGEB benchmark (Diverse Genomic Embedding Benchmark), which evaluates whether learned sequence representations encode biologically meaningful relationships. Training pairs come from ODB across *E. coli*, *Vibrio cholerae*, and *Synechococcus elongatus*, with final evaluation on the DGEB sets.
 
 We tested four models.
 
-The physicochemical baselines are logistic regression and XGBoost over a 305-dimensional feature vector encoding amino acid composition, hydrophobicity, net charge, molecular weight, Shannon entropy, and biochemical group frequencies. For each pair, those features are combined through a Siamese interaction pattern: concatenation, signed difference, absolute difference, and element-wise product.
+The physicochemical baselines build a 61-dimensional vector per protein: amino acid frequencies, biochemical group frequencies, hydrophobicity, net charge, molecular weight, aromaticity, aliphatic index, log length, Shannon entropy, max run fraction, unique amino acid fraction, and group-level bigrams. Fusion takes a pair to 305 dimensions. Logistic regression runs with L2, `C=1.0`, balanced class weights and standardized features; XGBoost with 300 estimators, max depth 6, learning rate 0.05, `scale_pos_weight` set to the class ratio, and early stopping on validation AUC.
 
-The Siamese MLP models use two frozen protein language model encoders, ESM-2 3B and ProtBERT-BFD, each followed by a trained MLP classifier. The encoder produces a per-token embedding for each sequence, mean-pooled to a fixed-size vector. The two vectors are fused with the same Siamese interaction pattern as the baselines, then passed through the MLP for a classification probability.
+The Siamese MLPs replace that vector with a frozen protein language model encoder, mean-pooled over token positions. ESM-2 3B gives 2,560-dimensional embeddings, fusing to 10,240, into an MLP of `[4096, 1024, 256, 64]`. ProtBERT-BFD gives 1,024 dimensions, fusing to 5,120, into `[2048, 512, 128, 32]`. Both train with AdamW at lr 1e-4, `BCEWithLogitsLoss` with `pos_weight` for the class imbalance, dropout, BatchNorm, label smoothing 0.1, cosine annealing, and early stopping on validation AUROC.
 
 The Siamese setup is identical across all four models. What differs is whether the input representation comes from hand-crafted chemistry or from a transformer that has read 250 million protein sequences.
 
@@ -60,7 +79,7 @@ The second half of the result is stranger. Our Siamese MLP does not meaningfully
 
 The learned classification head added almost nothing. The embedding geometry already holds the signal this task needs, and a simple similarity measure in that space captures most of it.
 
-## Surprise
+## An unexpected result
 
 Despite falling slightly short of DGEB's Average Precision, our ESM-2 3B Siamese MLP reaches a ROC-AUC of 0.71, competitive with ESM-3 on the DGEB leaderboard, and ESM-3 is a considerably newer and larger model. Getting comparable discrimination out of an older, smaller encoder suggests either that learned pairwise fusion partly compensates for encoder limitations, or that ROC-AUC and Average Precision are telling different stories here.
 
@@ -81,3 +100,5 @@ The natural follow-up is newer encoders, ESM-3, ESM-C, or other recent protein l
 The fusion strategy is also worth revisiting. Concatenation and element-wise products are a reasonable starting point, but cross-attention between the two sequence embeddings might capture inter-sequence relationships the current approach misses.
 
 Longer term, the question I care about is whether any of this scales. The whole point of a computational method for operon prediction is to work on organisms we know nothing about. Testing on phylogenetically diverse genomes, rather than the well-studied bacteria that dominate training data, would tell us whether protein language model embeddings generalize here, or whether they are leaning on the distribution of organisms they were trained on.
+
+ref: [operon-pair-classification](https://github.com/sagnikc395/operon-pair-classification)

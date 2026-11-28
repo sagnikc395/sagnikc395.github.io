@@ -81,7 +81,7 @@ const NotePage: React.FC = () => {
           <span className="sep" aria-hidden="true">
             {" | "}
           </span>
-          <Link to="/reading-list">Reading list</Link>
+          <Link to="/reading">Reading list</Link>
         </p>
 
         <React.Suspense fallback={null}>

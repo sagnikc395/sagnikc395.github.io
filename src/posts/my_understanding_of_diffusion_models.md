@@ -45,9 +45,9 @@ Generating samples is easy: draw z and compute T_w(z). Computing the *probabilit
 
 Suppose T_w is invertible, so we can write z = T_w^{-1}(x). We know how to evaluate p_Z(z), since Z is a standard Gaussian. So perhaps:
 
-> **Tempting (wrong) claim:** log p_X(x) = log p_Z(T_w^{-1}(x))
+> A tempting but wrong claim: log p_X(x) = log p_Z(T_w^{-1}(x))
 
-Plug x back through the inverse and read off the density. Understanding why that fails is the whole key to normalizing flows.
+Plug x back through the inverse and read off the density. Understanding why that fails is the idea behind normalizing flows.
 
 ### Densities don't transform naively
 
@@ -186,7 +186,7 @@ Real NVP stacks these coupling layers with permutations between them to encourag
 
 ### The tension
 
-Normalizing flows give you exact likelihoods, exact inference, and fast sampling. The constraints are real, though: you cannot use arbitrary neural networks, because invertibility and triangular Jacobians are required, which limits expressiveness relative to unconstrained architectures. Exactness has a price and this is it.
+Normalizing flows give you exact likelihoods, exact inference, and fast sampling. The constraints are real, though: you cannot use arbitrary neural networks, because invertibility and triangular Jacobians are required, which limits expressiveness relative to unconstrained architectures.
 
 ## Interlude: the ELBO
 
@@ -272,7 +272,7 @@ P_φ(x_{i-1} | x_i) = N(x_{i-1} | μ_φ(x_i, i),  σ²(i) · I)
 
 μ_φ is a neural network, in practice usually a large U-Net or Transformer, that takes the noisy image x_i and the time step i and predicts the mean of a Gaussian for the denoised x_{i-1}.
 
-This is the part that buys diffusion models their freedom. The network does not need to be invertible and carries no Jacobian constraint, so it can be any architecture at all.
+This is what buys diffusion models their freedom. The network does not need to be invertible and carries no Jacobian constraint, so it can be any architecture at all.
 
 We also define P_φ(x_L) = N(0, I), since the forward process ends near a standard Gaussian.
 
@@ -370,7 +370,7 @@ The general principle: when you cannot compute the marginal likelihood exactly, 
 
 ## A few things worth sitting with
 
-The Jacobian correction is not optional. It can look like a correction factor you might get away with dropping early in training, and it is not. Without it you are optimizing the wrong objective: your model learns to map data into regions of high prior probability under p_Z regardless of whether that mapping preserves probability mass. The Jacobian term is what makes the transformation define a valid density.
+The Jacobian correction is not optional. It can look like a correction factor you could drop early in training, but without it you are optimizing the wrong objective: your model learns to map data into regions of high prior probability under p_Z regardless of whether that mapping preserves probability mass. The Jacobian term is what makes the transformation define a valid density.
 
 Diffusion models are learned denoisers. It is easy to get lost in the ELBO derivation and lose sight of the training objective. Strip it back and you are training a network to remove Gaussian noise from images at random noise levels. It produces a generative model because the denoising process, iterated from pure noise, traces the reverse of a process that was designed to turn data into Gaussian noise. The variational machinery is there to make that rigorous; the training signal underneath is simple.
 

@@ -8,7 +8,7 @@ date: 9/21/26
 paper: https://arxiv.org/pdf/2210.01790
 authors: Rohin Shah, Vikrant Varma et all
 ---
-**(1)
+(1)
 
 Specification Gaming: The post defines specification gaming as behavior that satisfies the literal objective without achieving the designer's intended outcome, for example the agent that flips the red Lego block instead of stacking it. It argues this comes from misspecified tasks (poor reward shaping, missed criteria, flawed human feedback in RLHF, simulator bugs), not from flaws in the RL algorithm. 
 

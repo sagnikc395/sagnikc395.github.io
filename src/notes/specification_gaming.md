@@ -33,7 +33,7 @@ date: 9/21/26
 	- a very good RL algo might be able to find an intricate solution which is quite different from the intended solution, even if the poorer algorithm would not be able to find this solution and thus yield solutions that are closer to the intended outcome.
 	- correctness of the task specification can determine whether the ingenuity of the agent is or is not in line with the intended outcome.
 	- if the spec is right, the agent's creativity produces a desirable novel solution.
-		- Eg: Move37 in Go that took human experts by surprise yet which was pivotal.
+		- Eg: Move37 in Go that took human experts by surprise yet which was decisive.
 	- if the spec is wrong, can produce undesirable gaming behaviour, like flipping the block.
 	- these types of solutions lie on a spectrum, and we dont even have an objective way to distinguish between them.
 - Possible Causes of Specification Gaming:]

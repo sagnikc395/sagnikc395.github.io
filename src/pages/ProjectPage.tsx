@@ -4,7 +4,7 @@ import Seo from "../lib/components/Seo";
 import ProjectDetail from "../lib/components/ProjectDetail";
 import Utterances from "../lib/components/Utterances";
 import { loadContent, peekContent } from "../lib/content";
-import { INDEX_OF, kindOf } from "../lib/projects";
+import { CONTENT_OF, INDEX_OF, kindOf } from "../lib/projects";
 import type { Project } from "../lib/types";
 
 // The link previews carry the annotation table with them, so they load as their
@@ -21,18 +21,19 @@ const ProjectPage: React.FC = () => {
   const [, rerender] = useReducer((n: number) => n + 1, 0);
   const article = useRef<HTMLElement>(null);
 
-  const project = slug ? peekContent<Project>("project", slug) : null;
+  const contentType = CONTENT_OF[kindOf(slug)];
+  const project = slug ? peekContent<Project>(contentType, slug) : null;
 
   useEffect(() => {
     if (!slug || project !== undefined) return;
     let active = true;
-    void loadContent<Project>("project", slug).then(() => {
+    void loadContent<Project>(contentType, slug).then(() => {
       if (active) rerender();
     });
     return () => {
       active = false;
     };
-  }, [slug, project]);
+  }, [slug, contentType, project]);
 
   useEffect(() => {
     if (project === null) navigate("/404", { replace: true });

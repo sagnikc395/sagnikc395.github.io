@@ -1,5 +1,4 @@
 ---
-kind: engineering
 title: "anchora, a workflow engine for agents"
 date: 2026-05-20
 lead: A Go service that runs small DAGs of dependent agent calls, inline in the request or as durable jobs backed by PostgreSQL and Redis. Leases, fenced writes, and resume-from-progress mean a worker dying costs only the work actually lost.

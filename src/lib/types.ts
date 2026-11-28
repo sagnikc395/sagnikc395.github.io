@@ -46,3 +46,15 @@ export type Note = {
 
 /** Everything in a Note except the rendered body, plus the generated excerpt. */
 export type NoteMeta = Omit<Note, "content"> & { excerpt?: string };
+
+export interface Row {
+  key: string;
+  title: string;
+  href: string;
+  /** Unquoted YAML dates arrive as Date objects, quoted ones as strings. */
+  date?: string | Date;
+  meta?: string;
+  note?: string;
+}
+
+export type Kind = "post" | "project" | "research" | "note";

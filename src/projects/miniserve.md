@@ -1,5 +1,4 @@
 ---
-kind: engineering
 title: "miniserve, a small vLLM written to understand the big one"
 date: 2026-10-25
 lead: "An LLM inference server built from scratch in Python, with a paged KV cache and prefix caching, continuous batching with chunked prefill, and an SDPA attention backend that runs on Apple Metal. It benchmarks itself against static batching, so the scheduler's wins are measured rather than assumed."
@@ -128,6 +127,6 @@ uv run main.py serve --model Qwen/Qwen3-0.6B --host 0.0.0.0 --port 8000
 docker compose -f deploy/docker-compose.yml up -d
 ```
 
-Seeing the KV cache fill and the batch size move under load is the part that made paged attention stop being a diagram to me.
+Seeing the KV cache fill and the batch size move under load is what made paged attention stop being a diagram to me.
 
 ref: [miniserve](https://github.com/sagnikc395/miniserve)

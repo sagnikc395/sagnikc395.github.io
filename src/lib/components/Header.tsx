@@ -9,9 +9,9 @@ import ThemeToggle from "./ThemeToggle";
 // is where someone looking for them is already standing.
 const links = [
   { name: "Research", href: "/research" },
-  { name: "Engineering", href: "/engineering" },
-  { name: "Writing", href: "/blog" },
-  ...(hasReadingList ? [{ name: "Reading", href: "/reading-list" }] : []),
+  { name: "Projects", href: "/projects" },
+  { name: "Blog", href: "/blog" },
+  ...(hasReadingList ? [{ name: "Reading", href: "/reading" }] : []),
 ];
 
 const external = [{ name: "CV", href: CV }];

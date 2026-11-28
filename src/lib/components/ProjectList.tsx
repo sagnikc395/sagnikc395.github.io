@@ -4,7 +4,7 @@ import { pathOf } from "../projects";
 import type { ProjectEntry } from "../projects";
 import { formatTime } from "../utils";
 
-/** The index rows shared by the research and engineering pages. */
+/** The index rows shared by the research and projects pages. */
 const ProjectList: React.FC<{ items: ProjectEntry[] }> = ({ items }) => (
   <ul className="entries">
     {items.map((project) => (

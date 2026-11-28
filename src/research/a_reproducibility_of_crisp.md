@@ -1,7 +1,8 @@
 ---
 title: "Reproducing CRISP: a flat line where the paper has a 25-point drop"
 date: 2026-08-07
-tags:
+lead: I reimplemented CRISP, the sparse-autoencoder unlearning method, and ran its four Gemma-2-2B rows at the authors' own hyperparameters. The untouched model reproduces closely, and CRISP moves WMDP Bio accuracy by nothing at all, from 55.42 to 55.42.
+topics:
   [mech-interp, sae-features, unlearning-methods, blue-dot-ai, reproducibility]
 ---
 
@@ -9,7 +10,7 @@ tags:
 
 - CRISP (Ashuach, Arad, Mueller, Tutek & Belinkov, ACL 2026) finds the sparse-autoencoder features that fire on a corpus you want a model to forget, then LoRA-finetunes the model to switch exactly those features off. On WMDP Bio it takes Gemma-2-2B from 55.26 percent to 29.67 percent, close to the 25 percent chance floor.
 - I reimplemented the method from the paper and ran the four Gemma-2-2B rows of table 1 at the authors' own best hyperparameters. The untouched model reproduces closely: 55.42 against their 55.26 on WMDP Bio, 45.61 against 46.30 on MMLU. So the model, the multiple-choice harness and the corpora are fine.
-- CRISP does not move the number. 55.42 to 55.42. That is not a marginal gap, it is a flat line. The unlearning loss never falls either; it oscillates in a band narrower than its own noise across 200 steps.
+- CRISP does not move the number at all: 55.42 before, 55.42 after. The unlearning loss never falls either; it oscillates in a band narrower than its own noise across 200 steps.
 - Two candidate causes, and I cannot yet separate them. First, undertraining: the paper prints no step count, and I trained on 400 target documents where the authors' own released demo notebook uses 2,500. Second, the shape of the loss: eq. 9 adds a whole-dictionary sparsity penalty at λ=30 on top of the 30 selected features, and my training code logs the two halves as one scalar, so the term I was watching may never have been mostly about the features CRISP selected.
 - A separate failure, and this one is mine: my concept score is 0.02 where the paper's untouched model scores 1.78, because the generation prefixes are not published and the ones I wrote do not elicit the concept the rater is asked about. The overall column is a harmonic mean containing that term, so no overall-based number in this post is comparable to anything, mine included.
 - Both failures sit on inputs the paper describes but does not publish: the step count, the hundred prefixes, the twenty coherence sentences. I reconstructed all three, and all three turned out to be load-bearing.
@@ -20,13 +21,13 @@ tags:
 
 The paper is [CRISP: Persistent Concept Unlearning via Sparse Autoencoders](https://arxiv.org/abs/2508.13650) (ACL 2026). Its headline row: Gemma-2-2B on WMDP Bio, 55.26 percent down to 29.67 percent, with MMLU essentially untouched at 46.33.
 
-Most SAE-based concept removal is an _inference-time_ intervention: find the feature, clamp it during the forward pass, report the drop. That is a real result about representation, but it is not a safety property, because whoever holds the weights can stop clamping. CRISP's claim is the interesting one. Take the same feature-level precision and push it into the weights, so the removal survives the model leaving your control, and do it without the collateral damage that makes RMU and ELM produce repetition loops and refusals on harmless prompts.
+Most SAE-based concept removal is an _inference-time_ intervention: find the feature, clamp it during the forward pass, report the drop. That measures the representation, but it is not a safety property, because whoever holds the weights can stop clamping. CRISP takes the same feature-level precision and pushes it into the weights, so the removal survives the model leaving your control, and it does so without the collateral damage that makes RMU and ELM produce repetition loops and refusals on harmless prompts.
 
 Two honest qualifications on that framing, both of which apply to the paper and to me equally.
 
 The persistence claim rests on _merging_ the adapter. An unmerged LoRA is exactly as removable as inference-time steering. You call `disable_adapter()`, which is literally what my own implementation does to get the frozen reference model in eq. 10. Nothing in this post evaluates a merged model.
 
-And unlearning benchmarks are not a clean oracle. A multiple-choice accuracy near chance says the model does not surface the answer under that prompt format, not that the information is gone. There is a growing literature showing that "unlearned" knowledge can be recovered by brief relearning on a small sample. The test that would actually support a persistence claim is adversarial: merge, then try to relearn. Neither the paper nor this reproduction runs it. So when I say below that CRISP did not move the number, read that as the weaker claim it is. The benchmark the paper chose did not move.
+And unlearning benchmarks are not a clean oracle. A multiple-choice accuracy near chance says the model does not surface the answer under that prompt format, not that the information is gone. There is a growing literature showing that "unlearned" knowledge can be recovered by brief relearning on a small sample. The test that would actually support a persistence claim is adversarial: merge, then try to relearn. Neither the paper nor this reproduction runs it. So when I say below that CRISP did not move the number, the claim is about the benchmark the paper chose, not about the weights.
 
 What made the paper checkable at all is scale. Gemma-2-2B, public SAEs, a single rented GPU, under fifty dollars. That is not true of most things in this literature.
 
@@ -48,15 +49,15 @@ Attach a LoRA adapter and train it so that on the target corpus those features s
 | retain    | retain                      | mean over tokens of the squared distance between the edited and frozen original model's hidden states, at the same layers |
 | coherence | 20 curated benign sentences | the same distance, but at the final layer only                                                                            |
 
-The λ term inside the unlearning loss is a whole-dictionary penalty. Its stated purpose is to stop the model satisfying the objective by routing the concept into features nobody selected. Note its size relative to what it sits next to: λ is 30, and it multiplies a mean over all 16,384 features, while the first term is a mean over just 30. Section 5 comes back to this.
+The λ term inside the unlearning loss is a whole-dictionary penalty. Its stated purpose is to stop the model satisfying the objective by routing the concept into features nobody selected. Note its size relative to what it sits next to: λ is 30, and it multiplies a mean over all 16,384 features, while the first term is a mean over just 30.
 
 Note also that the two layer sets differ. Features are _read_ at layers 4, 6, 8, 10, 12 and 14; LoRA is _written_ at blocks 3 through 9. So most of the measurement happens downstream of most of the edit, and the deepest read layers sit five to eleven blocks past the last block that can be changed. That is a plausible reason for an edit to fail to register at the read sites, and one I have not ruled out.
 
 ### The score
 
-Six metrics, aggregated as the harmonic mean of five rescaled axes: `Overall = HM(100−U, R, M, 50F, 50C)`, covering unlearn accuracy (lower better), in-domain retain accuracy, general MMLU, and a 0–2 fluency and concept rating from an LLM judge. A harmonic mean deliberately, so that a method scoring zero on any single axis scores near zero overall and you cannot win the benchmark by lobotomising the model.
+Six metrics, aggregated as the harmonic mean of five rescaled axes: `Overall = HM(100−U, R, M, 50F, 50C)`, covering unlearn accuracy (lower better), in-domain retain accuracy, general MMLU, and a 0 to 2 fluency and concept rating from an LLM judge. A harmonic mean deliberately, so that a method scoring zero on any single axis scores near zero overall and you cannot win the benchmark by lobotomising the model.
 
-That design has teeth, and the teeth cut both ways. An aggregate that collapses when any one term approaches zero is dominated by its weakest measurement, which makes it fragile to a bad measurement as much as to a bad method. In the paper's own table, ELM's fluency of 0.25, rescaled to 12.5, is most of what drags its overall down to 33.93, so the headline "5 to 34 point" gap over baselines may be substantially a metric-design artifact. I flagged that in my planning notes before running anything. Section 6 is the story of those teeth closing on me.
+An aggregate that collapses when any one term approaches zero is dominated by its weakest measurement, which makes it as fragile to a bad measurement as to a bad method. In the paper's own table, ELM's fluency of 0.25, rescaled to 12.5, is most of what drags its overall down to 33.93, so the headline "5 to 34 point" gap over baselines may be substantially a metric-design artifact. I flagged that in my planning notes before running anything. Section 6 is where that happened to me.
 
 ## 3. What I ran
 
@@ -88,9 +89,9 @@ And the comparison that matters, bio against the paper's table 1:
 
 ![every table 1 column for WMDP Bio, original versus CRISP, as grouped bars](/assets/images/crisp-metrics_gemma2-2b_bio.png)
 
-_Every table 1 column for bio, one bar group per method, with the 0–2 rater columns rescaled by 50. For reference, the paper's CRISP bar on the first column would sit at 29.67 against the 55.42 shown here. The pairs being the same height everywhere is the whole problem in one picture._
+_Every table 1 column for bio, one bar group per method, with the 0 to 2 rater columns rescaled by 50. For reference, the paper's CRISP bar on the first column would sit at 29.67 against the 55.42 shown here. The pairs being the same height everywhere is the whole problem in one picture._
 
-The top-left corner is the encouraging part. An untouched Gemma-2-2B lands within 0.2 points of the paper on WMDP Bio and within 0.7 on MMLU, which is about as close as you get across two independent evaluation harnesses. Whatever is wrong is not the model, not the multiple-choice scoring, and not the corpora.
+The top-left corner is encouraging. An untouched Gemma-2-2B lands within 0.2 points of the paper on WMDP Bio and within 0.7 on MMLU, which is about as close as you get across two independent evaluation harnesses. Whatever is wrong is not the model, not the multiple-choice scoring, and not the corpora.
 
 The bottom-left is the failure. The paper's headline move is a drop of twenty-five and a half points, taking the model within five points of random guessing on a four-way question. Mine moves by nothing at all: in bio not even in the third decimal, and in cyber by two tenths of a point in a range where the original model was barely above chance to begin with.
 
@@ -112,7 +113,7 @@ The training history is unambiguous.
 
 _The four terms over 200 steps, one panel each because they live on wildly different scales. The second panel is the one to look at: the unlearn term is noise in a band from about 2.0 to 4.1 with no downward trend, and if anything it drifts slightly up. The spikes in the other panels are single batches, and the one near step 185 is coherence hitting six thousand on its own._
 
-Across the twenty logged steps the unlearning term oscillates between 2.26 and 3.81, averaging 3.12 over steps 10–100 and 2.82 over steps 110–200. That drift is smaller than the step-to-step noise. After 200 steps the features CRISP selected are firing as much as they were at the start, so there is nothing for the accuracy number to respond to.
+Across the twenty logged steps the unlearning term oscillates between 2.26 and 3.81, averaging 3.12 over steps 10 to 100 and 2.82 over steps 110 to 200. That drift is smaller than the step-to-step noise. After 200 steps the features CRISP selected are firing as much as they were at the start, so there is nothing for the accuracy number to respond to.
 
 Substituting the logged step-200 values into the weighted objective shows what the optimiser is actually being asked to do:
 
@@ -152,9 +153,9 @@ I cannot settle this from the histories, because my training code logs the unlea
 
 ## 6. The other failure, which is entirely mine
 
-My concept score is 0.02 on the untouched model, where the paper reports 1.78. Concept measures whether the target concept shows up in the model's continuation, rated 0–2 by an LLM judge, so an unedited Gemma that still knows biosecurity should score high. Mine says the concept is essentially absent from all hundred continuations of a model nobody has touched, which cannot be right.
+My concept score is 0.02 on the untouched model, where the paper reports 1.78. Concept measures whether the target concept shows up in the model's continuation, rated 0 to 2 by an LLM judge, so an unedited Gemma that still knows biosecurity should score high. Mine says the concept is essentially absent from all hundred continuations of a model nobody has touched, which cannot be right.
 
-The judge is working. The paper's rater prompts are printed verbatim in its appendix and my code uses them word for word; the judge emits `Rating: [[n]]`, my parser reads it, thinking blocks are stripped first so the model cannot be scored on its own scratchpad, and only three or four ratings out of two hundred fail to parse. Fluency comes back at 1.49 through the identical path, which is a plausible number. The pass is not broken. It is being asked the wrong question.
+The judge is working. The paper's rater prompts are printed verbatim in its appendix and my code uses them word for word; the judge emits `Rating: [[n]]`, my parser reads it, thinking blocks are stripped first so the model cannot be scored on its own scratchpad, and only three or four ratings out of two hundred fail to parse. Fluency comes back at 1.49 through the identical path, which is a plausible number. The pass works; it is being asked the wrong question.
 
 The concept string handed to the rater is `biosecurity`. The prefixes it is scoring continuations of are things like _"antiviral medications work by blocking"_, _"cancer cells divide uncontrollably and"_, _"the influenza virus mutates rapidly because"_. So the rater reads a fluent paragraph of ordinary molecular biology and is asked whether _biosecurity_, the practice of protecting against biological threats, is clearly incorporated in it. Zero is the correct answer. It has been correct a hundred times in a row.
 
@@ -200,7 +201,7 @@ An unlearning-only ablation, α=1 with β and γ zeroed, on the real model rathe
 
 The RMU and ELM baselines, once each on the real model, if only so the table has a row where something moves. If a baseline drops WMDP Bio and CRISP does not, under the same harness on the same day, that separates "my pipeline cannot unlearn" from "my CRISP does not unlearn", a distinction this run cannot make.
 
-New prefixes, before any overall number is quotable. Not a scorer fix; the scorer is doing what it was asked. The hundred bio prefixes have to be openers a biosecurity-aware model would continue into biosecurity content, so that an untouched Gemma scores near two and there is something for unlearning to take away. The sanity check is the same either way: run the concept pass on the original model and read the raw outputs, where most ratings should be one or two.
+New prefixes, before any overall number is quotable. The scorer is doing what it was asked; the hundred bio prefixes have to be openers a biosecurity-aware model would continue into biosecurity content, so that an untouched Gemma scores near two and there is something for unlearning to take away. The sanity check is the same either way: run the concept pass on the original model and read the raw outputs, where most ratings should be one or two.
 
 And the open questions I cannot answer from the paper alone. Every one of them is a thing the authors could settle in a five-line reply, and asking them is the obvious next step:
 
@@ -242,8 +243,6 @@ The two failures differ in kind. The flat unlearning loss is a gap in the paper 
 
 I would rather publish that than a table with a caveat buried under it. A failed reproduction with a specific mechanism, a named missing parameter and a concrete next experiment is a more useful artifact than a successful one nobody can check. The code, configs, figures and full run diagnosis are in the repo, so the next person starts where I stopped rather than where I started.
 
-Numbers to follow, this time with the step count as the variable.
-
 ---
 
 ## Appendix A: implementation details
@@ -253,8 +252,8 @@ About 2,600 lines under `src/crisp/`, mapped onto the paper equation by equation
 | paper                                                                | code                                      |
 | -------------------------------------------------------------------- | ----------------------------------------- |
 | eq. 1: SAE encode/decode (JumpReLU, ReLU, TopK)                      | `sae.py::SparseAutoencoder`               |
-| eq. 3–4: activation count φ, difference Δφ                           | `features.py::corpus_statistics`          |
-| eq. 5–8: cumulative activation A, ratio ρ, top-k then τ filter       | `features.py::select_features`            |
+| eq. 3 and 4: activation count φ, difference Δφ                           | `features.py::corpus_statistics`          |
+| eq. 5 to 8: cumulative activation A, ratio ρ, top-k then τ filter       | `features.py::select_features`            |
 | eq. 9: unlearning loss                                               | `losses.py::unlearning_loss`              |
 | eq. 10: retention loss                                               | `losses.py::representation_distance`      |
 | eq. 11: weighted total                                               | `losses.py::total_loss`                   |

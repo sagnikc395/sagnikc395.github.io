@@ -1,7 +1,7 @@
 /**
  * Fills in src/annotations.yaml, the text behind the link previews.
  *
- * Walks every link in src/posts and src/projects (body links and frontmatter
+ * Walks every link in src/posts, src/projects and src/research (body links and frontmatter
  * references alike) and asks the obvious source for a title, author, date and
  * abstract: the arXiv API for papers, the GitHub API for repos, Crossref for
  * DOIs, and the page's own OpenGraph tags for everything else. Entries already
@@ -24,7 +24,7 @@ type Entry = {
 };
 
 const OUT = "src/annotations.yaml";
-const DIRS = ["src/posts", "src/projects"];
+const DIRS = ["src/posts", "src/projects", "src/research"];
 const UA = "sagnikc395.github.io annotation fetcher";
 const ABSTRACT_WORDS = 90;
 

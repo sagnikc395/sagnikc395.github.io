@@ -12,7 +12,7 @@
 import readingListSource from "../../reading/READING_LIST.md?raw";
 import { parseReadingList } from "./readingList";
 import { notes as noteEntries } from "./notes";
-import { pathOf } from "./projects";
+import { allProjects, pathOf } from "./projects";
 import { hasNotes, hasReadingList } from "./sections";
 import { AFFILIATION, RESEARCH_INTERESTS } from "./site";
 import { isoDate } from "./utils";
@@ -48,16 +48,12 @@ const postMeta = import.meta.glob("../posts/*.md", {
   query: "?meta",
 }) as Record<string, MetaModule>;
 
-const projectMeta = import.meta.glob("../projects/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, MetaModule>;
-
 const postBodies = import.meta.glob("../posts/*.md", { query: "?search" });
 const noteBodies = import.meta.glob("../notes/*.md", { query: "?search" });
-const projectBodies = import.meta.glob("../projects/*.md", {
-  query: "?search",
-});
+const projectBodies = {
+  ...import.meta.glob("../projects/*.md", { query: "?search" }),
+  ...import.meta.glob("../research/*.md", { query: "?search" }),
+};
 
 const slugOf = (path: string) =>
   path.split("/").pop()?.replace(/\.md$/, "") ?? path;
@@ -94,17 +90,17 @@ const pages: SearchDoc[] = [
     summary: `${AFFILIATION.join(". ")}. Research interests: ${RESEARCH_INTERESTS}`,
   }),
   doc({
-    id: "page:/engineering",
+    id: "page:/projects",
     kind: "page",
-    title: "Engineering",
-    href: "/engineering",
+    title: "Projects",
+    href: "/projects",
     summary:
       "Infrastructure and tools I build, mostly around running and watching models.",
   }),
   doc({
     id: "page:/blog",
     kind: "page",
-    title: "Writing",
+    title: "Blog",
     href: "/blog",
     summary: "All blog posts.",
   }),
@@ -118,10 +114,10 @@ const pages: SearchDoc[] = [
   ...(hasReadingList
     ? [
         doc({
-          id: "page:/reading-list",
+          id: "page:/reading",
           kind: "page" as const,
           title: "Reading list",
-          href: "/reading-list",
+          href: "/reading",
           summary: "Papers and articles I am reading lately.",
         }),
       ]
@@ -174,9 +170,7 @@ const posts: SearchDoc[] = Object.entries(postMeta)
   )
   .sort(byDateDesc);
 
-const projects: SearchDoc[] = Object.entries(projectMeta)
-  .map(([path, mod]) => ({ slug: slugOf(path), ...(mod.default ?? mod) }))
-  .filter((project) => !project.draft)
+const projects: SearchDoc[] = allProjects
   .map((project) =>
     doc({
       id: `project:${project.slug}`,
@@ -185,7 +179,7 @@ const projects: SearchDoc[] = Object.entries(projectMeta)
       href: pathOf(project),
       date: project.date ? String(project.date).slice(0, 10) : undefined,
       meta: project.topics?.join(", "),
-      summary: project.lead || project.excerpt || "",
+      summary: project.lead || "",
     }),
   )
   .sort(byDateDesc);

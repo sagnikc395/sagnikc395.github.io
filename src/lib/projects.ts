@@ -3,15 +3,15 @@
  *
  * `kind: research` in the frontmatter marks the interpretability work, which
  * the home page renders in paper form (title, venue and year, the lead as an
- * abstract, a figure, then a row of links). Everything else is `engineering`
- * and gets one line. Both come from the same src/projects/*.md files; only the
- * presentation differs.
+ * abstract, a figure, then a row of links). Everything else is a project and
+ * gets one line. Research write-ups live in src/research/*.md and projects in
+ * src/projects/*.md; the folder decides which section a page belongs to.
  */
 
 import { isURL } from "./utils";
 import type { Project } from "./types";
 
-export type ProjectKind = "research" | "engineering" | "course";
+export type ProjectKind = "research" | "projects";
 
 export interface ProjectEntry extends Partial<Project> {
   slug: string;
@@ -23,55 +23,58 @@ export interface ProjectEntry extends Partial<Project> {
   draft?: boolean;
 }
 
-const meta = import.meta.glob("../projects/*.md", {
-  eager: true,
-  query: "?meta",
-}) as Record<string, { default?: ProjectEntry } & ProjectEntry>;
+type MetaModule = { default?: ProjectEntry } & ProjectEntry;
+
+/** One folder per section; the folder is what decides the kind. */
+const dirs: Record<ProjectKind, Record<string, MetaModule>> = {
+  research: import.meta.glob("../research/*.md", {
+    eager: true,
+    query: "?meta",
+  }) as Record<string, MetaModule>,
+  projects: import.meta.glob("../projects/*.md", {
+    eager: true,
+    query: "?meta",
+  }) as Record<string, MetaModule>,
+};
 
 const byDateDesc = (a: ProjectEntry, b: ProjectEntry) =>
   new Date(b.date ?? 0).getTime() - new Date(a.date ?? 0).getTime();
 
-export const projects: ProjectEntry[] = Object.entries(meta)
-  .map(([path, mod]) => {
-    const fields = mod.default ?? mod;
-    return {
-      ...fields,
-      // Anything written before the split predates `kind`, and is engineering.
-      kind: (["research", "course"].includes(fields.kind)
-        ? fields.kind
-        : "engineering") as ProjectKind,
+export const allProjects: ProjectEntry[] = (Object.keys(dirs) as ProjectKind[])
+  .flatMap((kind) =>
+    Object.entries(dirs[kind]).map(([path, mod]) => ({
+      ...(mod.default ?? mod),
+      kind,
       slug: path.split("/").pop()?.replace(/\.md$/, "") ?? path,
-    };
-  })
+    })),
+  )
   .filter((project) => !project.draft)
   .sort(byDateDesc);
 
-export const research: ProjectEntry[] = projects.filter(
+export const research: ProjectEntry[] = allProjects.filter(
   (project) => project.kind === "research",
 );
 
-export const engineering: ProjectEntry[] = projects.filter(
-  (project) => project.kind === "engineering",
-);
-
-/** Projects built for a course. They are listed with the course write-ups. */
-export const courseProjects: ProjectEntry[] = projects.filter(
-  (project) => project.kind === "course",
+export const projects: ProjectEntry[] = allProjects.filter(
+  (project) => project.kind === "projects",
 );
 
 /** Each section owns its own URL prefix, so a slug lives under its kind. */
 export const SECTION: Record<ProjectKind, string> = {
   research: "/research",
-  engineering: "/engineering",
-  course: "/coursework",
+  projects: "/projects",
 };
 
-/** Where a project's "back" link goes. Coursework has no index of its own;
-    it is listed on the writing page alongside the course write-ups. */
+/** The content loader that owns each kind: research has its own folder. */
+export const CONTENT_OF: Record<ProjectKind, "project" | "research"> = {
+  research: "research",
+  projects: "project",
+};
+
+/** Where a project's "back" link goes. */
 export const INDEX_OF: Record<ProjectKind, { href: string; label: string }> = {
   research: { href: "/research", label: "research" },
-  engineering: { href: "/engineering", label: "engineering" },
-  course: { href: "/blog", label: "course projects" },
+  projects: { href: "/projects", label: "projects" },
 };
 
 /** Where this project's page lives. */
@@ -79,9 +82,9 @@ export function pathOf(project: Pick<ProjectEntry, "kind" | "slug">): string {
   return `${SECTION[project.kind]}/${project.slug}`;
 }
 
-const kinds = new Map(projects.map((p) => [p.slug, p.kind]));
+const kinds = new Map(allProjects.map((p) => [p.slug, p.kind]));
 
-/** The kind a slug belongs to, for redirecting the old /project/:slug URLs. */
+/** The kind a slug belongs to, for redirecting the old section URLs. */
 export function kindOf(slug: string | undefined): ProjectKind {
   return (slug && kinds.get(slug)) || "research";
 }

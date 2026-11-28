@@ -13,7 +13,7 @@ import {
 import { formatTime } from "../utils";
 
 const KIND_LABEL: Record<SearchKind, string> = {
-  post: "Writing",
+  post: "Blog",
   project: "Project",
   note: "Note",
   reading: "Reading",

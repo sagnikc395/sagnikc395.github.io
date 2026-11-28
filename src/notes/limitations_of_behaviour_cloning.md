@@ -33,7 +33,7 @@ Eg: In Super Tux Kart, behavior cloning stays at about 3 falls per lap no matter
 
 Weakness:
 
-DAgger needs an expert who can label any state the learner visits. This is easy with a planner as in the Mario game, but hard for human experts, who must label without controlling the system. This guarantee also assumes the expert can recover from the learner’s mistakes.
+DAgger needs an expert who can label any state the learner visits. This is easy with a planner as in the Mario game, but hard for human experts, who must label without controlling the system. This guarantee also assumes the expert can recover from the learner's mistakes.
 
 Eg: In Super Tux Kart, the human has to give steering labels while the learner is driving, so the labels may be noisy, and the paper does not measure this. Running poor early policies can also be unsafe on a real robot
 

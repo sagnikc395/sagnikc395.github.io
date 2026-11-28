@@ -1,5 +1,4 @@
 ---
-kind: engineering
 title: "cerberus, a monitoring plane for agents"
 date: 2026-11-17
 lead: A Go control plane that takes events from AI agents, runs pluggable guardrail checks over them in cost-ordered tiers, applies per-agent policy, and routes the ambiguous cases to human review. Every check reports measured precision and recall, enforced in CI.

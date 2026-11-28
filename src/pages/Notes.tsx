@@ -44,14 +44,7 @@ const Notes: React.FC = () => {
       <section className="wrap">
         <h2>Notes</h2>
         <p className="muted">
-          What I took away from the papers I have been reading
-          {hasReadingList && (
-            <>
-              , which are listed on my{" "}
-              <Link to="/reading-list">reading list</Link>
-            </>
-          )}
-          .
+          What I took away from the papers I have been reading.
         </p>
 
         {years.map((group) => (
@@ -74,6 +67,13 @@ const Notes: React.FC = () => {
             </ul>
           </React.Fragment>
         ))}
+
+        {hasReadingList && (
+          <p className="section-note">
+            Also here: my <Link to="/reading">reading list</Link>, where these
+            papers come from.
+          </p>
+        )}
       </section>
     </>
   );

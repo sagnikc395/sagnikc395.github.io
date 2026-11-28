@@ -3,20 +3,23 @@ import { Link } from "react-router-dom";
 import Seo from "../lib/components/Seo";
 import { cancelIdleRun, runWhenIdle } from "../lib/idle";
 import { news, NEWS_LIMIT } from "../lib/news";
-import { writing } from "../lib/posts";
+import { posts } from "../lib/posts";
 import {
-  engineering,
   figureOf,
   linksOf,
   pathOf,
+  projects,
   research,
 } from "../lib/projects";
-import { AFFILIATION, EMAIL, RESEARCH_INTERESTS, SCHOLAR } from "../lib/site";
+import { AFFILIATION, EMAIL, RESEARCH_INTERESTS } from "../lib/site";
 import { formatTime } from "../lib/utils";
 
-// Course write-ups are left out here: the work itself is already in the
-// research list above, and listing both put the same title on the page twice.
-const recentPosts = writing.slice(0, 5);
+const recentPosts = posts.slice(0, 5);
+
+// Both lists arrive newest first from src/lib/projects.ts, so the home page
+// shows the two most recent of each and links out to the rest.
+const recentResearch = research.slice(0, 2);
+const recentProjects = projects.slice(0, 2);
 
 const recentNews = news.slice(0, NEWS_LIMIT);
 
@@ -88,17 +91,8 @@ const Home: React.FC = () => {
         <p>{RESEARCH_INTERESTS}</p>
 
         <h2>Research</h2>
-
-        <p className="section-note">
-          Code and figures for each are on its own page. Also on{" "}
-          <a rel="external" href={SCHOLAR}>
-            Google Scholar
-          </a>
-          .
-        </p>
-
         <ol className="research">
-          {research.map((project) => {
+          {recentResearch.map((project) => {
             const figure = figureOf(project);
             const links = linksOf(project);
 
@@ -147,7 +141,7 @@ const Home: React.FC = () => {
         </ol>
 
         <p>
-          <Link to="/research">All research</Link>
+          <Link to="/research">See more research</Link>
         </p>
 
         {recentNews.length > 0 && (
@@ -179,10 +173,10 @@ const Home: React.FC = () => {
           </>
         )}
 
-        <h2>Engineering</h2>
+        <h2>Projects</h2>
 
         <ul className="entries">
-          {engineering.map((project) => (
+          {recentProjects.map((project) => (
             <li key={project.slug}>
               <Link to={pathOf(project)}>{project.title}</Link>
               {project.date && (
@@ -197,10 +191,10 @@ const Home: React.FC = () => {
         </ul>
 
         <p>
-          <Link to="/engineering">All engineering Projects </Link>
+          <Link to="/projects">See more projects</Link>
         </p>
 
-        <h2>Writing</h2>
+        <h2>Blog</h2>
 
         <ul className="entries">
           {recentPosts.map((post) => (
@@ -215,7 +209,7 @@ const Home: React.FC = () => {
         </ul>
 
         <p>
-          <Link to="/blog">All posts, including course projects</Link>
+          <Link to="/blog">All posts</Link>
         </p>
 
         <h2>UMass Webring</h2>

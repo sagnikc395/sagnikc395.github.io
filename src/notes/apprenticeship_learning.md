@@ -34,5 +34,5 @@ When the expert is suboptimal or noisy, µ̂_E may lie outside the feasible set 
 
 https://cdn.aaai.org/AAAI/2008/AAAI08-227.pdf
 
-This paper keeps Apprenticeship’s Learning linear-reward, feature-matching framing and resolves it with the maximum entropy principle, giving a well-defined, globally normalized distribution over decision sequences, while providing the same performance guarantees as existing methods. This helps probabilistic models handle noisy , suboptimal demos. 
+This paper keeps Apprenticeship Learning's linear-reward, feature-matching framing and resolves it with the maximum entropy principle, giving a well-defined, globally normalized distribution over decision sequences, while providing the same performance guarantees as existing methods. This helps probabilistic models handle noisy , suboptimal demos. 
 

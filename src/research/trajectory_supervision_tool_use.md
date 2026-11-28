@@ -1,11 +1,10 @@
 ---
-course: "CS590NN, UMass Amherst"
 title: "Does Showing Your Work Help LLMs Learn Tools? A Continual Learning Experiment"
 date: 2026-05-10
-tags: [nlp, llm, continual-learning, tool-use, qlora, fine-tuning, agents]
+venue: CS590NN, UMass Amherst
+lead: Two QLoRA trainings of Llama 3.1 8B Instruct on API-Bank, one on stripped next-call prompts and one on the full call-and-response trajectory, evaluated as four sequential domains so that what the model keeps is measured alongside what it learns.
+topics: [nlp, llm, continual-learning, tool-use, qlora, fine-tuning, agents]
 ---
-
-# Does Showing Your Work Help LLMs Learn Tools?
 
 A question bothered me through most of this semester: when we train a language model to use APIs, does it matter whether we show it the full back-and-forth of a tool interaction, or only the final call?
 
@@ -41,7 +40,7 @@ A 17.7 point gap on exact full-call accuracy, and B scored higher on every indiv
 
 The error breakdown is where it gets interesting. At the final stage, Condition A made 102 wrong-API errors, picking the entirely wrong tool. Condition B made 12. Keeping the trajectory context dramatically improved tool selection.
 
-There is a catch. Condition B also produced more malformed or unparseable calls, 101 against 45 for A. The full action-observation history helped the model work out *what* to call, while the longer prompts made it harder to emit a perfectly formatted call. Our parser is strict: a call with the right API name and nearly-correct parameters still counts as a failure if the string does not match exactly.
+Condition B also produced more malformed or unparseable calls, 101 against 45 for A. The full action-observation history helped the model work out *what* to call, while the longer prompts made it harder to emit a perfectly formatted call. Our parser is strict: a call with the right API name and nearly-correct parameters still counts as a failure if the string does not match exactly.
 
 On the continual learning side, the sampled evaluation during training gave B higher forward transfer (33.3 against 22.9) and higher final average accuracy (53.9 against 38.3), along with more negative backward transfer (-13.5 against -10.4). Neither condition escaped forgetting, which is expected for sequential fine-tuning without replay, but B generally ended up in a better place.
 

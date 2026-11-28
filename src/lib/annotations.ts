@@ -14,7 +14,7 @@ export type Annotation = {
   kind: "post" | "project" | "section" | "external" | "bare";
   title: string;
   href: string;
-  /** "Writing", "Project", or the host for off-site links. */
+  /** "Blog", "Project", or the host for off-site links. */
   source?: string;
   author?: string;
   /** Already formatted for display. */
@@ -61,10 +61,11 @@ for (const [path, mod] of Object.entries(
   local.post[slug] = unwrap(mod);
 }
 
-for (const [path, mod] of Object.entries(
-  import.meta.glob("../projects/*.md", { eager: true, query: "?meta" }),
-)) {
-  const slug = path.slice("../projects/".length, -".md".length);
+for (const [path, mod] of Object.entries({
+  ...import.meta.glob("../projects/*.md", { eager: true, query: "?meta" }),
+  ...import.meta.glob("../research/*.md", { eager: true, query: "?meta" }),
+})) {
+  const slug = path.split("/").pop()?.replace(/\.md$/, "") ?? path;
   local.project[slug] = unwrap(mod);
 }
 
@@ -117,7 +118,7 @@ export function annotationFor(href: string): Annotation | null {
       kind,
       href,
       title: meta.title ?? match[1],
-      source: kind === "post" ? "Writing" : "Project",
+      source: kind === "post" ? "Blog" : "Project",
       date: meta.date ? formatTime("%d %B %Y", meta.date) : undefined,
       body: meta.excerpt,
     };

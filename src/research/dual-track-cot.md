@@ -1,23 +1,32 @@
 ---
-course: "CS685 Advanced NLP, Fall 2025"
-title: "Dual-Track CoT: Budget-Aware Stepwise Guidance for Small LMs"
+title: "Dual-Track CoT: budget-aware stepwise guidance for small LMs"
 date: 2026-01-15
-tags: [nlp, llm, chain-of-thought, reasoning, fine-tuning, process-supervision]
+venue: CS685 Advanced NLP, UMass Amherst
+lead: Two fine-tuned 8B models, one proposing reasoning steps and one scoring them, under a hard global token budget. Separating generation from evaluation only works if both models are trained for their roles. Prompted but untrained, the same pair scores 24% where a single model answering directly scores 78%.
+topics:
+  [chain-of-thought, process-supervision, llm-reasoning, fine-tuning, qlora, gsm8k]
+image:
+subimages:
 references:
+  - title: "Dual-Track CoT (paper)"
+    url: https://arxiv.org/abs/2604.25039
+    author: Chatterjee, Patil, Ramesh
+  - title: DualTrack-COT source code
+    url: https://github.com/atharvadpatil/DualTrack-COT
+    author: Sagnik Chatterjee
   - title: "Self-Consistency Improves Chain of Thought Reasoning in Language Models"
     url: https://arxiv.org/abs/2203.11171
     author: Wang et al., 2023
   - title: "Tree of Thoughts: Deliberate Problem Solving with Large Language Models"
     url: https://arxiv.org/abs/2305.10601
     author: Yao et al., 2023
+  - title: "Let's Verify Step by Step"
+    url: https://arxiv.org/abs/2305.20050
+    author: Lightman et al.
   - title: "Math-Shepherd: Verify and Reinforce LLMs Step-by-step without Human Annotations"
     url: https://arxiv.org/abs/2312.08935
     author: Wang et al., 2024
-  - title: "DualTrack-CoT source code"
-    url: https://github.com/atharvadpatil/DualTrack-COT
 ---
-
-# Dual-Track CoT: Budget-Aware Stepwise Guidance for Small LMs
 
 _Course project for CS685 Advanced Natural Language Processing, UMass Amherst, Fall 2025. Joint work with Atharva Patil and Sricharan Ramesh. Code on [GitHub](https://github.com/atharvadpatil/DualTrack-COT)._
 
@@ -35,7 +44,7 @@ The system has two components, both built on Llama 3.1 8B Instruct (4-bit quanti
 
 The Decomposer generates the next reasoning step given the problem and all previously accepted steps. It is trained on a stepwise reformulation of GSM8K where each problem expands into T training instances, one per step in the gold solution, with the input being the problem plus partial history and the target being the next gold step. That gave roughly 34k instances from 7,473 problems. The output format is constrained to either `STEP: <computation>` or `FINAL_ANSWER: <number>`.
 
-The Evaluator scores a candidate step on a 0–3 scale and returns a short feedback sentence. It is trained on PRM-800K, a process reward modeling dataset with step-level quality labels. The rubric is deliberately coarse: 3 is correct and helpful, 2 mostly correct with minor issues, 1 partially correct with important mistakes, 0 wrong or irrelevant.
+The Evaluator scores a candidate step on a 0 to 3 scale and returns a short feedback sentence. It is trained on PRM-800K, a process reward modeling dataset with step-level quality labels. The rubric is deliberately coarse: 3 is correct and helpful, 2 mostly correct with minor issues, 1 partially correct with important mistakes, 0 wrong or irrelevant.
 
 At inference the two interact in a loop. The Decomposer proposes a step, the Evaluator scores it, and a score above 1 accepts it. Otherwise the Evaluator's feedback goes back as a hint and the Decomposer retries, up to a fixed limit. A global token budget tracks consumption across both models.
 
@@ -51,7 +60,7 @@ We also tried an embedding-based variant with `all-MiniLM-L6-v2`. It did worse, 
 
 Two ideas did not survive early experiments.
 
-Multi-criterion scoring, with logical validity, relevance, consistency, efficiency, and token cost as separate dimensions, produced unstable scores; the Evaluator would contradict itself between dimensions. We collapsed everything into a single 0–3 score.
+Multi-criterion scoring, with logical validity, relevance, consistency, efficiency, and token cost as separate dimensions, produced unstable scores; the Evaluator would contradict itself between dimensions. We collapsed everything into a single 0 to 3 score.
 
 Beam search over steps collapsed to near-identical beams under greedy token generation, burning budget without adding diversity. We went with single-path generation plus retries.
 
@@ -112,17 +121,17 @@ I was responsible for:
 - Fine-tuning and optimization of both models for structured reasoning, including working within Colab Pro memory constraints (sequence lengths, batch sizes, gradient accumulation)
 - Construction and curation of the stepwise GSM8K training dataset and preparation of PRM-800K evaluation data
 - Systematic benchmarking of the fine-tuned Dual CoT against the base Llama model across all configurations
-- Qualitative error analysis on Problems 16–30 and 46–50
+- Qualitative error analysis on Problems 16 to 30 and 46 to 50
 
 ## Takeaways
 
 Process supervision helps, and the Evaluator is the bottleneck. Step-level scoring catches errors that would propagate in standard CoT, and when the Evaluator is wrong it is worse than having no evaluator at all. Training it on scalar ratings alone, without explicit correction supervision, limits how useful it can be. Training it on hint generation or correction would be the obvious next move.
 
-Token budgets turned out to be a useful experimental lens. Hard budgets exposed which parts of the system waste computation, mostly repeated evaluations of similar bad steps, and that is what motivated the rejection cache. They also forced us to account for the interaction protocol's overhead, since every structured turn costs formatting tokens a single-pass approach never pays.
+Hard budgets exposed which parts of the system waste computation, mostly repeated evaluations of similar bad steps, and that is what motivated the rejection cache. They also forced us to account for the interaction protocol's overhead, since every structured turn costs formatting tokens a single-pass approach never pays.
 
 For math, symbolic matching beat learned similarity. The embedding-based cache conflates numerical correctness with semantic similarity, and when the difference between right and wrong is a single digit, exact symbolic matching after normalization is the better tool than dense retrieval.
 
-Collaboration requires calibration. Two uncalibrated small models working together did far worse than a single model answering directly. They have to be trained for their roles in the pipeline, which matches the broader finding that multi-agent systems need coordinated training rather than coordinated prompting.
+Two uncalibrated small models working together did far worse than a single model answering directly. They have to be trained for their roles in the pipeline, which matches the broader finding that multi-agent systems need coordinated training rather than coordinated prompting.
 
 ## Future work
 
@@ -132,6 +141,4 @@ Revision-supervised Decomposer training, on data of the form (problem + bad step
 
 Tiny Recursive Models (TRMs) for multi-pass refinement of intermediate reasoning states. Recursive architectures line up with our step-based framework and might address the conceptual drift problem through structured, iterative correction.
 
----
-
-_CS685 Advanced NLP, Fall 2025, UMass Amherst. Collaborators: Atharva Patil, Sricharan Ramesh._
+ref: [DualTrack-COT](https://github.com/atharvadpatil/DualTrack-COT)

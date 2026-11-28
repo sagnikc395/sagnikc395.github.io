@@ -30,12 +30,12 @@ export const news: NewsItem[] = [
   {
     date: "2026-08-07",
     text: "Reproduced CRISP and found a flat line where the paper reports a 25-point drop.",
-    href: "/blog/a_reproducibility_of_crisp",
+    href: "/research/a_reproducibility_of_crisp",
   },
   {
     date: "2026-05-20",
     text: "Built anchora, a Go workflow engine for running small DAGs of dependent agent calls as durable jobs.",
-    href: "/engineering/anchora",
+    href: "/projects/anchora",
   },
   {
     date: "2025-08-01",

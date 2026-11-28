@@ -1,5 +1,4 @@
 ---
-kind: research
 title: Refusal Steering with Sparse Autoencoders
 date: 2026-08-11
 lead: When is a sparse autoencoder worth its cost over a single linear direction for detecting and steering refusal? Mostly it is not, except for category-selective control, and a well-parameterized linear method closes most of the gap on its own.

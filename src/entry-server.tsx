@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server";
 import { StaticRouter } from "react-router-dom";
 import App from "./App";
 import { head } from "./lib/head";
-import { pathOf, projects } from "./lib/projects";
+import { allProjects, pathOf } from "./lib/projects";
 import { hasNotes, hasReadingList } from "./lib/sections";
 import { preloadRoute, slugsOf } from "./lib/content";
 import { peekContent } from "./lib/content";
@@ -29,8 +29,8 @@ export async function render(url: string): Promise<Rendered> {
 
 /** Every URL the build should emit as a real HTML file. */
 export async function routes(): Promise<string[]> {
-  const list = ["/", "/blog", "/research", "/engineering", "/404"];
-  if (hasReadingList) list.push("/reading-list");
+  const list = ["/", "/blog", "/research", "/projects", "/404"];
+  if (hasReadingList) list.push("/reading");
   if (hasNotes) list.push("/notes");
 
   for (const slug of slugsOf("post")) {
@@ -40,7 +40,7 @@ export async function routes(): Promise<string[]> {
     list.push(url);
   }
 
-  for (const project of projects) {
+  for (const project of allProjects) {
     list.push(pathOf(project));
   }
 

@@ -5,18 +5,19 @@
  * awaiting. Call `preloadRoute` before rendering (server) or hydrating (client)
  * and the first render of a content page matches on both sides.
  */
-
-export type Kind = "post" | "project" | "note";
+import { Kind } from "./types";
 
 const loaders: Record<Kind, Record<string, () => Promise<unknown>>> = {
   post: import.meta.glob("../posts/*.md"),
   project: import.meta.glob("../projects/*.md"),
+  research: import.meta.glob("../research/*.md"),
   note: import.meta.glob("../notes/*.md"),
 };
 
 const dirs: Record<Kind, string> = {
   post: "../posts/",
   project: "../projects/",
+  research: "../research/",
   note: "../notes/",
 };
 

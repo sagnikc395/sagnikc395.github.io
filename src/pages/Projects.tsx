@@ -1,34 +1,31 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import ProjectList from "../lib/components/ProjectList";
 import Seo from "../lib/components/Seo";
-import { engineering } from "../lib/projects";
+import { projects } from "../lib/projects";
 import { GITHUB } from "../lib/site";
 
-const Engineering: React.FC = () => {
+const Projects: React.FC = () => {
   return (
     <>
       <Seo
-        title="Sagnik Chatterjee - Engineering"
+        title="Sagnik Chatterjee - Projects"
         description="Infrastructure and tools I build, mostly around running and watching agents."
       />
 
       <section className="wrap">
-        <h2>Engineering</h2>
+        <h2>Projects</h2>
         <p className="section-note">
-          Things I built because I needed them, mostly around running, serving
-          and watching models. More on{" "}
+          some hobby projects that I made, src at {" "}
           <a rel="external" href={GITHUB}>
             GitHub
           </a>
           .
         </p>
 
-        <ProjectList items={engineering} />
-
+        <ProjectList items={projects} />
       </section>
     </>
   );
 };
 
-export default Engineering;
+export default Projects;

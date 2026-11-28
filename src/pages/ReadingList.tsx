@@ -123,12 +123,6 @@ const ReadingList: React.FC = () => {
               {doneForYear} of {totalForYear} read in {selectedYear}.
             </>
           )}
-          {hasNotes && (
-            <>
-              {" "}
-              What I made of them is in my <Link to="/notes">notes</Link>.
-            </>
-          )}
         </p>
 
         {years.length > 1 && (
@@ -167,6 +161,12 @@ const ReadingList: React.FC = () => {
               <MonthList months={completedMonths} openFirst={false} />
             )}
           </>
+        )}
+
+        {hasNotes && (
+          <p className="section-note">
+            Also here: my <Link to="/notes">notes</Link> on them.
+          </p>
         )}
       </section>
     </>
